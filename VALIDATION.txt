@@ -1,0 +1,15 @@
+﻿交付核验（2026-12-03）
+
+原始包完整性：V1 VERIFY PASS files=667 scope=all。
+保留的41个原始文件（36 RTL+2头文件+1 XDC+2 TB）逐字节一致。
+
+ModelSim SE-64 2020.4：
+  hold：PASS，编译/运行均0错误0警告；hello真实串口下载、启动保持/短脉冲过滤/CPU运行。
+  boot：PASS，编译/运行均0错误0警告；CPB16/434，CRC错误阻止运行、CPU/RAM/GPIO36、复位所有权。
+Vivado 2024.2：建工程成功，36 RTL、2头文件、board_full.xdc载入并更新编译顺序。
+本次未重新综合、布局布线、生成bit或烧板；不将仿真通过等同于重新上板验收。
+
+三份MEM由原发布hello.bin、原encode_frame/build_steps函数和原prepare_hold_vectors布局算法生成。
+hello长度280字节、CRC32=664527C8、SHA256=3458a43c86dd19f1503ba4f8ca03b6646de46c19a5c7f6763c0c91237d952a89。
+板级TB已经从新分类目录独立编译运行，不依赖原开发构建目录。
+所有验证日志保存在工作区build/delivery_review，不进入精简包。

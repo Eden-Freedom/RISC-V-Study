@@ -1,0 +1,728 @@
+﻿SoC V1 最小交付文件清单（2026-12-03）
+
+原始发布目录：D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03
+精简交付目录：D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal
+范围：保持当前 board_top 的 CPU、AHB/APB、ROM/RAM、UART下载/启动、UART、定时器、GPIO36。
+原发布目录未删除、移动或改写。以下排除均指不进入精简交付包。
+分类参照 TinyRiscV 的 rtl/core、rtl/soc、rtl/perips、rtl/utils、fpga/constrs、tb、sim；增加 bus/boot 对应本 SoC 的真实模块。
+总计：36个RTL .v + 2个.vh + 1个XDC + 2个板级TB + 3个仿真向量 + 3个文件清单/执行入口。另附本清单和SHA256清单。
+
+一、保留清单（原路径 -> 交付路径）
+
+[rtl/core]
+my_rtl_v2/rtl/cpu_core.v -> rtl/core/cpu_core.v
+my_rtl_v2/rtl/csr.v -> rtl/core/csr.v
+my_rtl_v2/rtl/decode.v -> rtl/core/decode.v
+my_rtl_v2/rtl/div.v -> rtl/core/div.v
+my_rtl_v2/rtl/ex.v -> rtl/core/ex.v
+my_rtl_v2/rtl/fetch.v -> rtl/core/fetch.v
+my_rtl_v2/rtl/id_ex.v -> rtl/core/id_ex.v
+my_rtl_v2/rtl/if_id.v -> rtl/core/if_id.v
+my_rtl_v2/rtl/reg.v -> rtl/core/reg.v
+my_rtl_v2/rtl/cpu_defs.vh -> rtl/core/cpu_defs.vh
+my_rtl_v2/rtl/cpu_op_defs.vh -> rtl/core/cpu_op_defs.vh
+
+[rtl/soc]
+my_rtl_v2/rtl/board_top.v -> rtl/soc/board_top.v
+my_rtl_v2/rtl/soc_top.v -> rtl/soc/soc_top.v
+
+[rtl/bus]
+my_rtl_v2/rtl/soc_memory_bus.v -> rtl/bus/soc_memory_bus.v
+my_rtl_v2/rtl/ahb_master.v -> rtl/bus/ahb_master.v
+my_rtl_v2/rtl/ahb_interconnect.v -> rtl/bus/ahb_interconnect.v
+my_rtl_v2/rtl/ahb_ram_slave.v -> rtl/bus/ahb_ram_slave.v
+my_rtl_v2/rtl/ahb_rom_slave.v -> rtl/bus/ahb_rom_slave.v
+my_rtl_v2/rtl/ahb_to_apb_bridge.v -> rtl/bus/ahb_to_apb_bridge.v
+my_rtl_v2/rtl/apb_decoder.v -> rtl/bus/apb_decoder.v
+my_rtl_v2/rtl/apb_peripherals.v -> rtl/bus/apb_peripherals.v
+
+[rtl/perips]
+my_rtl_v2/rtl/instr_rom.v -> rtl/perips/instr_rom.v
+my_rtl_v2/rtl/data_ram.v -> rtl/perips/data_ram.v
+my_rtl_v2/rtl/timer.v -> rtl/perips/timer.v
+my_rtl_v2/rtl/gpio.v -> rtl/perips/gpio.v
+my_rtl_v2/rtl/uart.v -> rtl/perips/uart.v
+my_rtl_v2/rtl/uart_byte_fifo.v -> rtl/perips/uart_byte_fifo.v
+my_rtl_v2/rtl/uart_rx_queue.v -> rtl/perips/uart_rx_queue.v
+my_rtl_v2/rtl/uart_tx_queue.v -> rtl/perips/uart_tx_queue.v
+my_rtl_v2/rtl/uart_tx.v -> rtl/perips/uart_tx.v
+
+[rtl/boot]
+my_rtl_v2/rtl/uart_downloader.v -> rtl/boot/uart_downloader.v
+my_rtl_v2/rtl/boot_frame_rx.v -> rtl/boot/boot_frame_rx.v
+my_rtl_v2/rtl/boot_command_exec.v -> rtl/boot/boot_command_exec.v
+my_rtl_v2/rtl/boot_reply_tx.v -> rtl/boot/boot_reply_tx.v
+my_rtl_v2/rtl/boot_ctrl.v -> rtl/boot/boot_ctrl.v
+my_rtl_v2/rtl/boot_switch_filter.v -> rtl/boot/boot_switch_filter.v
+my_rtl_v2/rtl/crc32_stream.v -> rtl/boot/crc32_stream.v
+
+[rtl/utils]
+my_rtl_v2/rtl/sp_mem.v -> rtl/utils/sp_mem.v
+
+[constraints]
+my_rtl_v2/constraints/board_full.xdc -> fpga/constrs/board_full.xdc
+
+[board_simulation]
+my_rtl_v2/sim/tb_board_boot_s75e.v -> tb/tb_board_boot_s75e.v
+my_rtl_v2/sim/tb_download_hold_s93c.v -> tb/tb_download_hold_s93c.v
+
+[生成的仿真依赖与执行入口]
+sim/vectors/download_hold/layout.mem    六帧布局、长度和应答边界
+sim/vectors/download_hold/requests.mem  已验收hello的协议下载字节流（包含完整程序）
+sim/vectors/download_hold/expected.mem  下载应答和hello world串口输出期望值
+sim/rtl.f                             36个RTL的显式路径清单
+sim/run.ps1                           ModelSim独立入口，-Test hold 或 -Test boot
+fpga/create_project.tcl               Vivado建工程入口（不自动综合/烧板）
+
+二、依赖与取舍说明
+1. reg.v 内的模块名是 regs，必须保留；pc_reg.v 未被当前CPU实例化，可排除。
+2. 实际UART RX位于 uart_rx_queue.v；uart_rx.v 是旧实现。生产下载器是 uart_downloader.v。
+3. apb_peripherals.v 仅实例化UART、timer、gpio；SPI不在当前生产SoC中，排除spi_master/spi_target不改变当前板级功能。
+4. ahb_interconnect 自行处理默认响应；ahb_default_slave.v 不在当前实例层级中。
+5. GPIO单元测试可排除，gpio.v 和完整36位引脚约束必须保留。
+6. boot链负责收镜像、CRC校验、RUN应答和CPU复位释放，不能作为开发测试文件去掉。
+7. tb_board_boot_s75e 无外部向量，覆盖16/434周期串口、CRC失败阻止执行、真实CPU/RAM/GPIO运行与复位。
+8. tb_download_hold_s93c 通过真实board_top下载hello，覆盖保持、短脉冲拒绝、启动及持续运行；必须同时带三个.mem。
+9. tb_hello_board_s81b 包含原机器绝对路径，精简包以可迁移的下载保持用例覆盖hello运行。
+10. 不附bit/DCP/IP工程缓存；原RTL没有外部readmem初始化依赖，程序由UART下载。实板运行仍需外部主机发送协议镜像。
+11. 当前交付是硬件源码+板级仿真包。若要求开箱实板演示，应另附 accepted_artifacts/firmware/hello.bin、tools/download.py（pyserial3.5）及烧录说明；已验收bit可选。
+12. 精简包不能继续使用原49源 rtl_files.json、原xpr及原MANIFEST；使用新入口和本包的SHA256清单。
+
+三、运行方式（从精简交付目录执行）
+powershell -NoProfile -ExecutionPolicy Bypass -File sim/run.ps1 -Test hold
+powershell -NoProfile -ExecutionPolicy Bypass -File sim/run.ps1 -Test boot
+vivado -mode batch -source fpga/create_project.tcl
+器件xc7a35tfgg484-2，board_top，50MHz，仅使用fpga/constrs/board_full.xdc。
+板载KEY1松开=等待，按下=允许启动，RESET独立复位。GPIO连接与板卡使用条件沿用原发布说明。
+
+四、排除清单（逐文件列出；原始文件继续保留在原发布包）
+accepted_artifacts/firmware/full64.bin | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/full64.dis | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/full64.elf | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/full64.map | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/full64_image.bin | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/full64_image.json | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/hello.bin | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/hello.elf | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/firmware/hello.symbols | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/board_top.bit | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/bram_reset_routed.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/bram_reset_synth.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/cdc.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/check_timing.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/drc.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/inputs.json | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/inputs.tcl | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/io.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/native_result.tsv | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/routed.dcp | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/synthesized.dcp | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/timing_paths.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/timing_summary.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/utilization_routed.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/utilization_synth.rpt | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+accepted_artifacts/fpga/vivado.log | 已构建产物；不参与源码重建。实板即用可另附 bit/hello.bin/下载工具
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/DESCRIPTION.rst | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/entry_points.txt | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/METADATA | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/metadata.json | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/RECORD | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/top_level.txt | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/pyserial-3.5.dist-info/WHEEL | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/__init__.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/__main__.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/rfc2217.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/rs485.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/serialcli.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/serialjava.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/serialposix.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/serialutil.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/serialwin32.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/threaded/__init__.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/__init__.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/hexlify_codec.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/list_ports.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/list_ports_common.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/list_ports_linux.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/list_ports_osx.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/list_ports_posix.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/list_ports_windows.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/tools/miniterm.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/__init__.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_alt.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_cp2110.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_hwgrep.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_loop.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_rfc2217.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_socket.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/urlhandler/protocol_spy.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/archive-v0/KRNNFTmTLVPOAuGKuRiS4/serial/win32.py | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/CACHEDIR.TAG | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/simple-v16/pypi/pyserial.lock | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/simple-v16/pypi/pyserial.rkyv | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/wheels-v5/pypi/pyserial/3.5-py2.py3-none-any | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/wheels-v5/pypi/pyserial/3.5-py2.py3-none-any.http | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/wheels-v5/pypi/pyserial/3.5-py2.py3-none-any.msgpack | Python 包缓存；精简仿真与建工程不依赖 Python
+dependencies/uv-cache/wheels-v5/pypi/pyserial/pyserial-3.5-py2.py3-none-any.lock | Python 包缓存；精简仿真与建工程不依赖 Python
+docs/soc_optimization/00_总方案与阅读路线.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/01_现状审计与基线建立.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/02_统一规格_地址地图与命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/03_模块接口与握手合同.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/04_CPU模块重构与执行语义.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/05_单端口存储器与取指时序.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/06_AHB_Lite主机与互连.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/07_AHB到APB桥与译码.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/08_APB外设_TIMER_UART_GPIO.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/09_UART下载协议与启动控制.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/10_编译链接_启动代码与下载流程.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/11_验证矩阵与FPGA落地.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/12_任务清单_记录模板与性能优化.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/13_术语_常见误区与资料.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/14_第一轮_S2.1_CPU改名实施指导.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/15_第二轮_S2.2_数据总线与RAM迁出CPU.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/16_S2.2_error_fix_minimal_tests.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/17_第三轮_S2.3_fetch与指令来源迁出CPU.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/18_第四轮_S2.4_regs与csr改名及R01路径修复.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/19_第五轮_S2.5_CSR与DIV移到CPU顶层.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/20_第六轮_S2.6_合并单模块div.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/21_第七轮_S2.7a_DIV请求响应握手.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/22_第八轮_S2.7b_取指与流水握手.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/23_第九轮_S2.7c_数据请求响应握手.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/24_第十轮_S2.8a_跳转目标对齐异常.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/25_第十一轮_S2.8b_mtval与原始指令传递.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/26_第十二轮_S2.8c_CSR合法性与读写资格.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/27_第十三轮_S2.8d_定时器与外部中断分离.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/28_第十四轮_S2.8e_EBREAK与FENCE.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/29_第十五轮_S2.8f_中断边界与体系PC.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/30_第十六轮_S2.8g_CPU验收矩阵收尾.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/31_第十七轮_S2.9a_立即数压缩完整路径.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/32_第十八轮_S2.9b_重定向与清流水命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/33_第十九轮_S2.9c_取指与译码路径命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/34_第二十轮_S2.9d_执行写回与寄存器路径命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/35_第二十一轮_S2.9e_CSR_DIV与访存通道命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/36_第二十二轮_S2.9f_CPU时钟复位命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/37_第二十三轮_S2.9g_SoC外围时钟复位与UART参数命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/38_第二十四轮_S2.9h_SoC内部通道网络命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/39_第二十五轮_S2.9i_旧目标总线端口命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/40_第二十六轮_S2.9j_取指来源与下载接口命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/41_第二十七轮_S2.9k_RAM与外围内部功能端口命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/42_第二十八轮_S2.9l_外围物理端口与板级时钟复位命名.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/43_第二十九轮_S3.1_独立单端口同步存储模块.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/44_第三十轮_S3.2_同步取指与下载共用单地址端口.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/45_第三十一轮_S3.3_程序空间与下载完整扩至64KiB.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/46_第三十二轮_S3.4_统一instr_rom与唯一指令来源.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/47_第三十三轮_S3.5_单端口同步RAM与32KiB完整路径.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/48_第三十四轮_S4.1_独立AHB主机与三来源仲裁.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/49_第三十五轮_S4.2_AHB互连与默认两拍错误目标.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/50_第三十六轮_S4.3a_真实同步RAM的AHB壳.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/51_第三十七轮_S4.3b_真实ROM的AHB壳与事务写权限.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/52_第三十八轮_S4.4a_真实CPU与AHB共享存储接通.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/53_第三十九轮_S4.4b_下载写脉冲握手与关闭排空.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/54_第四十轮_S5.1_独立AHB到APB桥.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/55_第四十一轮_S5.2_APB译码与三目标返回路径.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/56_第四十二轮_S5.3_互连接桥与完整APB边界.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/57_第四十三轮_S6.1_真实APB_TIMER与CPU中断闭环.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/58_第四十四轮_S6.2a_UART十六字节FIFO.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/59_第四十五轮_S6.2b_UART队列到串行发送完整路径.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/60_第四十六轮_S6.2c_UART接收同步采样与队列错误.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/61_第四十七轮_S6.2d_UART_APB寄存器_BOOT归属与CPU中断.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/62_第四十八轮_S6.3_GPIO36与CPU引脚访问异常.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/63_第四十九轮_S6.4_三真实外设APB集成与同时中断.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/64_第五十轮_S7.1_CRC32字节流与UART黄金向量.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/65_第五十一轮_S7.2_整帧缓存转义校验与超时.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/66_第五十二轮_S7.3a_BEGIN_DATA执行与提交重传.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/67_第五十三轮_S7.3b_END真实ROM读回与整镜像校验.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/68_第五十四轮_S7.3c_RUN命令与ARMED提交重传.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/69_第五十五轮_S7.4a_ACK_NACK整帧编码与字节背压.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/70_第五十六轮_S7.4b_UART下载链线级与TX排空.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/71_第五十七轮_S7.5a_RUN应答归属与启动交接控制.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/72_第五十八轮_S7.5b_下载开关同步消抖与启动门控.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/73_第五十九轮_S7.5c_RX连续高资格与真实UART交接.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/74_第六十轮_S7.5d_串行下载启动真实CPU与应用UART.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/75_第六十一轮_S7.5e_生产SoC与板级启动链切换.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/76_第六十二轮_S8.1a_C运行环境与两次串行启动.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/77_第六十三轮_S8.1b_S9.1a_升腾Mini约束与Hello上板.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/78_第六十四轮_S8.2a_完整中断入口与C定时器.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/79_第六十五轮_S9.1b_存储总线同步复位与BRAM告警.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/80_第六十六轮_S9.2a_满64KiB安全镜像与串行重传.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/81_第六十七轮_S9.2b_下载拒帧与同会话恢复.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/82_第六十八轮_S9.2c_整镜像CRC失败与RESET恢复.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/83_第六十九轮_S9.2d_下载中与运行后RESET重下.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/84_第七十轮_S9.2e_断电重上电与配置恢复.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/85_第七十一轮_S9.3a_GPIO四边界位实体回环.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/86_第七十二轮_S9.3b_GPIO完整管脚绑定.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/87_第七十三轮_S9.3c_下载保持输入验收.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/87A_第七十三轮补充_板载KEY1替代外接输入.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/88_第七十四轮_S10.1a_固定编译清单与输入指纹.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/89_第七十五轮_S10.1b_显式测试集合与单项仿真.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/90_第七十六轮_S10.1c_源码重建固件与下载向量.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/91_第七十七轮_S10.1d_完整板级硬件构建入口.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/92_第七十八轮_S10.2a_hello启动性能基线.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/93_第七十九轮_S10.2b_前端等待状态细分.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/94_V1最终验收与归档收尾.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/V1_归档与恢复说明.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/V1_最终验收表.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/V1_构建与运行说明.md | 历史记录/开发文档；归档保留，不进入最小源码包
+docs/soc_optimization/进度.md | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/baseline.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/compile.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/inputs.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/latest.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/performance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/performance.md | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/baseline92/simulate.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/final_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/frozen_inputs.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/hardware/board_full64.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/hardware/board_hold.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/hardware/program.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/hardware/program.tsv | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/output.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/board.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/compile.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/selected_files.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_apb_bridge_s51.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_interconnect_s42.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_master_s41.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_memory_path_s43b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_ram_path_s43a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_ram_s43a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ahb_rom_s43b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_apb_decoder_s52.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_command_s73a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_cpu_s44b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_cpu_s75d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_ctrl_s75a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_end_s73b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_frame_rx_s72.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_handoff_s75a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_reply_tx_s74a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_run_s73c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_switch_s75b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_boot_write_adapter_s44b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_capacity_s33.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_ahb_s44a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_apb_timer_s61.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_apb_uart_s62d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_boundary_s28f.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_branch_s28a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_csr_s28c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_data_s27c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_dependency_s28g.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_mtval_s28b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_system_s28e.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_cpu_timer_s28d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_crc32_s71.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_csr_irq_s28d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_decode_system_s28e.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_div_handshake_s27a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ex_alu_s28g.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ex_boundary_s28f.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_fetch_handshake_s27b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_frame_command_s73a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_frame_end_s73b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_frame_reply_s74a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_frame_run_s73c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_imm_pipeline_s29a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_instr_sync_s32.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_interconnect_bridge_s53.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_master_apb_decode_s52.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_master_apb_s51.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_ram_sync_s35.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_soc_bus_s53.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_sp_mem_s31.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_timer_s61.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_apb_s62d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_byte_fifo_s62a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_crc32_s71.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_downloader_s74b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_rx_idle_s75c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_rx_queue_s62c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/run/tb_uart_tx_queue_s62b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/final/regression/selection.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r08g/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09c/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09d/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09e/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09f/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09g/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09h/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09i/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09j/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09k/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r09l/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r10a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r10b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r10c/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r10d/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r10e/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r11a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r11b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r11c/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r11d/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r11e/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r11f/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r12a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r12b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r12c/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r13a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r13b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r13c/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r13d/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r13e/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r14a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r14b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15c/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15d/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15e/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15f/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r15g/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r16a/manual_build_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r17a/board_test_result.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/compiler.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.bin | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.dis | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.elf | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.map | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.mem | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.sections | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.size | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq.symbols | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq_expected.mem | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq_layout.mem | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/irq_requests.mem | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/irq/manifest.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/manual_recheck.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r18a/tb_c_timer_irq_s82a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r19a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r20a/board_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r20a/board_full64.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r20a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r21a/board_recovery.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r21a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r22a/board_error_fail.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r22a/board_error_recover.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r22a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r23a/board_reset_partial.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r23a/board_reset_run1.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r23a/board_reset_run2.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r23a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r24a/board_power_cycle.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r24a/hardware/acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r24a/hardware/hardware.tsv | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r24a/hardware/vivado_hw.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r24a/hardware_latest.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r24a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r25a/board_gpio.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r25a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r26a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r27a/board_hold.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r27b/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r28a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r29a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r30a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r31a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/historical/r32a/manual_acceptance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/board_compile/compile.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/board_compile/elaborate.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/board_compile/inputs.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/board_compile/latest.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/board.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/compile.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_apb_bridge_s51.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_interconnect_s42.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_master_s41.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_memory_path_s43b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_ram_path_s43a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_ram_s43a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ahb_rom_s43b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_apb_decoder_s52.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_command_s73a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_cpu_s44b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_cpu_s75d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_ctrl_s75a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_end_s73b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_frame_rx_s72.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_handoff_s75a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_reply_tx_s74a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_run_s73c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_switch_s75b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_boot_write_adapter_s44b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_capacity_s33.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_ahb_s44a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_apb_timer_s61.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_apb_uart_s62d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_boundary_s28f.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_branch_s28a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_csr_s28c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_data_s27c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_dependency_s28g.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_mtval_s28b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_system_s28e.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_cpu_timer_s28d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_crc32_s71.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_csr_irq_s28d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_decode_system_s28e.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_div_handshake_s27a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ex_alu_s28g.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ex_boundary_s28f.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_fetch_handshake_s27b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_frame_command_s73a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_frame_end_s73b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_frame_reply_s74a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_frame_run_s73c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_imm_pipeline_s29a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_instr_sync_s32.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_interconnect_bridge_s53.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_master_apb_decode_s52.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_master_apb_s51.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_ram_sync_s35.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_soc_bus_s53.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_sp_mem_s31.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_timer_s61.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_apb_s62d.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_byte_fifo_s62a.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_crc32_s71.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_downloader_s74b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_rx_idle_s75c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_rx_queue_s62c.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/final_regression/tb_uart_tx_queue_s62b.log | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/fpga_board/latest.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_check_result.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_compile.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_firmware.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_fpga_check.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_full64_build.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_perf.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/restore_regression.txt | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/sim_profiles/perf_hello/baseline.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/sim_profiles/perf_hello/inputs.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/sim_profiles/perf_hello/latest.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/sim_profiles/perf_hello/performance.json | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/sim_profiles/perf_hello/performance.md | 历史记录/开发文档；归档保留，不进入最小源码包
+evidence/restore/sim_profiles/perf_hello/simulate.log | 历史记录/开发文档；归档保留，不进入最小源码包
+MANIFEST_V1.json | 原工程/说明/清单或中间产物；适用于原发布包，精简包独立说明
+my_rtl_v2/constraints/board_gpio_probe.xdc | 测试顶层专用约束；与 board_full.xdc 不混用
+my_rtl_v2/constraints/board_uart_test.xdc | 测试顶层专用约束；与 board_full.xdc 不混用
+my_rtl_v2/constraints/uart_test.xdc | 测试顶层专用约束；与 board_full.xdc 不混用
+my_rtl_v2/my_riscv.srcs/utils_1/imports/synth_1/board_top.dcp | 原工程/说明/清单或中间产物；适用于原发布包，精简包独立说明
+my_rtl_v2/my_riscv.xpr | 原工程/说明/清单或中间产物；适用于原发布包，精简包独立说明
+my_rtl_v2/rtl/ahb_default_slave.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/board_gpio_probe_top.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/board_uart_test_top.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/boot_write_adapter.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/data_bus.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/data_ram_target.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/div_unit.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/gpio_target.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/instr_fetch_target.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/pc_reg.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/spi_master.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/spi_target.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/timer_counter.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/timer_target.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/uart_program_downloader.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/uart_rx.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/rtl/uart_tx_target.v | 当前 board_top 依赖闭包之外；旧接口、替代实现或独立测试顶层
+my_rtl_v2/sim/cpu_data_test_env.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/data_test_env_s27c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/instr_test_env.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/mul_imem_case.txt | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_addi_core.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_addi_execute.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_apb_bridge_s51.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_interconnect_s42.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_master_s41.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_memory_path_s43b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_ram_path_s43a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_ram_s43a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ahb_rom_s43b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_alu_matrix.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_apb_decoder_s52.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_apb_peripherals_s64.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_command_s73a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_cpu_s44b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_cpu_s75d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_ctrl_s75a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_end_s73b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_error_reset_s92c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_frame_rx_s72.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_handoff_s75a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_recovery_s92b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_reply_tx_s74a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_reset_sequence_s92d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_run_s73c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_switch_s75b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_boot_write_adapter_s44b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_branch_matrix.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_c_runtime_s81a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_c_timer_irq_s82a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_capacity_s33.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_check.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_ahb_s44a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_apb_gpio_s63.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_apb_timer_s61.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_apb_uart_s62d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_boundary_s28f.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_branch_s28a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_core_r01.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_csr_div_s25.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_csr_s28c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_data_s27c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_dependency_s28g.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_if_s27b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_mtval_s28b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_peripherals_s64.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_system_s28e.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_cpu_timer_s28d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_crc32_s71.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_csr.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_csr_irq.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_csr_irq_s28d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_csr_mtval_s28b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_csr_s24.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_csr_unit.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_data_bus.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_data_bus_s27c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_data_bus_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_data_decode.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_data_handshake.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_data_ram_target.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_decode_system_s28e.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_div_handshake_s27a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_div_pipeline.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_div_rem_unit.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_div_s26.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_div_unit.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ecall_mret.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex_alu_s28g.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex_boundary_s28f.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex_branch_s28a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex_csr_s28c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex_data_s27c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ex_div_handshake_s27a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_fetch_handshake_s27b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_fetch_s23.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_fetch_unit.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_frame_command_s73a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_frame_end_s73b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_frame_reply_s74a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_frame_run_s73c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_full64_s92a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_gpio_pins_s93a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_gpio_s63.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_gpio_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_gpio_target.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_hello_board_s81b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_id_ex.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_idex_instr_s28b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_if_id.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_illegal_instruction.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_imm_pipeline_s29a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_instr_rom.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_instr_sync_s32.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_instr_target_s27b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_interconnect_bridge_s53.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_irq_pipeline.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_logic_imm.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_master_apb_decode_s52.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_master_apb_s51.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_mul.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_pc_reg.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_perf_hello_s102a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_pipeline_core.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_pipeline_s27b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_program_loader.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_program_mem.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_ram_sync_s35.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_regfile.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_builtin_s23.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_builtin_s32.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_bus_s53.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_capacity_s33.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_program_s34.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_ram_s35.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_reset_s91b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_s22.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_soc_timer_s28d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_sp_mem_s31.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_spi_master.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_spi_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_spi_target.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_store_load.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_timer_counter.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_timer_irq.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_timer_irq_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_timer_s61.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_timer_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_timer_target.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_u_type.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_apb_s62d.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_boot_top.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_byte_fifo_s62a.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_crc32_s71.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_download_soc.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_downloader_s74b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_program_store.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_rx.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_rx_idle_s75c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_rx_queue_s62c.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_rx_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_rx_target.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_tx.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_tx_queue_s62b.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_tx_system.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_tx_target.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sim/tb_uart_word_assembler.v | 开发/单元/历史/性能用例；交付仅保留两个板级集成用例
+my_rtl_v2/sw/build_full64.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/build_gpio_pins.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/build_hello.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/build_runtime.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/build_timer_irq.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/linker.ld | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/start.S | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/tests/full64/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/tests/gpio_pins/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/tests/hello/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/tests/runtime/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/tests/timer_irq/context_probe.S | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/tests/timer_irq/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/sw/trap.S | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
+my_rtl_v2/tools/build_board.tcl | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/build_fpga.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/build_hello.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/check_boot_error_reset.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/check_boot_recovery.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/check_boot_reset_sequence.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/check_download_hold.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/check_power_cycle.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/check_project.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/compile_board.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/download.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/export_fpga.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/export_sim.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/make_full64.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/power_cycle_hw.tcl | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/prepare_hold_vectors.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/program_power_cycle.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/rtl_files.json | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/run_sim.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/select_board_full.tcl | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/sim_profiles.json | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+my_rtl_v2/tools/summarize_perf.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+README.md | 原工程/说明/清单或中间产物；适用于原发布包，精简包独立说明
+release_tools/build_full64.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+release_tools/final_regression.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+release_tools/program_final.tcl | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+release_tools/run_full64.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+release_tools/verify_v1.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
+requirements-v1.txt | 原工程/说明/清单或中间产物；适用于原发布包，精简包独立说明
+
+五、核验结果
+详见VALIDATION.txt；两个板级仿真通过，Vivado工程创建通过，原始包校验通过。本次未重新综合/布局布线/烧板。
