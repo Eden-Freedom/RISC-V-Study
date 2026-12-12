@@ -13,3 +13,9 @@ Vivado 2024.2：建工程成功，36 RTL、2头文件、board_full.xdc载入并�
 hello长度280字节、CRC32=664527C8、SHA256=3458a43c86dd19f1503ba4f8ca03b6646de46c19a5c7f6763c0c91237d952a89。
 板级TB已经从新分类目录独立编译运行，不依赖原开发构建目录。
 所有验证日志保存在工作区build/delivery_review，不进入精简包。
+
+README与C软件支持核验（2026-12-03）
+WSL Ubuntu + RISC-V GCC8.3执行README中的编译/链接/objcopy命令成功。
+生成app.bin长度280字节，与原accepted_artifacts/firmware/hello.bin逐字节相同。
+tools/download.py --help执行成功，所述参数与实际CLI一致；未重新烧板或执行实板下载。
+新增4个原始软件文件按原样复制，README与requirements.txt为新增交付内容。

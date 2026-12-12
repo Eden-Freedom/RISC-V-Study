@@ -5,6 +5,16 @@ module ahb_rom_slave (
     input  wire        clk_i,                    // 总线时钟，上升沿采样
     input  wire        rst_ni,                   // 低有效同步复位，不清存储阵列
 
+    // CPU 取指直连。请求、响应各自以 valid 和 ready 同为 1 的上升沿为准。
+    input  wire        mode_boot_i,             // 1 仅允许原 BOOT 路径
+    input  wire        if2bus_req_valid_i,
+    input  wire [31:0] if2bus_req_addr_i,       // 完整字节地址
+    output wire        bus2if_req_ready_o,
+    output wire        bus2if_rsp_valid_o,
+    output reg  [31:0] bus2if_rsp_data_o,
+    output wire        bus2if_rsp_err_o,        // 1 表示取指访问错误
+    input  wire        if2bus_rsp_ready_i,
+
     input  wire        ahb2rom_hsel_i,           // 当前地址相位选择，高有效
     input  wire        ahb2slv_hready_i,         // 所有目标共用的全局HREADY
     input  wire [31:0] mst2ahb_haddr_i,          // 完整32位字节地址
@@ -42,6 +52,19 @@ module ahb_rom_slave (
     wire        memory_write_enable;
     wire        memory_enable;
     wire [31:0] memory_read_data;
+    // IF 响应槽。有效位和错误位与同步 BRAM 输出同时更新。
+    reg         if_run_q;
+    reg         if_valid_q;
+    reg         if_error_q;
+    reg         if_held_q;
+    reg  [31:0] if_hold_data_q;
+
+    wire        if_slot_free;
+    wire        if_req_fire;
+    wire        if_rsp_fire;
+    wire        if_bad_addr;
+    wire        if_read_enable;
+    reg  [13:0] memory_word_addr;
 
     // 2. 地址检查：只产生组合判定，不驱动阵列或事务寄存器。
     // 先检查完整地址，再取[15:2]，否则0x00010000会镜像到首字。
@@ -147,18 +170,93 @@ module ahb_rom_slave (
         end
     end
 
-    // 7. 存储端口：读只在PREPARE执行；写只在成功完成沿执行一次。
+    // 6.1 在总线时钟域采样 RUN 资格。BOOT 到 RUN 后有两拍 CPU 释放间隔。
+    // 运行中重新进入 BOOT 仍按原启动合同经过复位。
+    always @(posedge clk_i) begin
+        if (!rst_ni) begin
+            if_run_q <= 1'b0;
+        end else begin
+            if_run_q <= !mode_boot_i;
+        end
+    end
+
+    // 6.2 IF 仲裁。空槽或旧响应本拍被消费即可接收下一地址。
+    // 保持 P1.1 的 AHB ROM 地址优先级，RAM 或 APB 传输不占 ROM。
+    assign if_slot_free       = !if_valid_q || if2bus_rsp_ready_i;
+    assign bus2if_req_ready_o = rst_ni && if_run_q && if_slot_free &&
+                                (state_q == ST_IDLE) && !address_accept;
+    assign if_req_fire        = if2bus_req_valid_i && bus2if_req_ready_o;
+    assign if_rsp_fire        = bus2if_rsp_valid_o && if2bus_rsp_ready_i;
+    assign if_bad_addr        = (if2bus_req_addr_i[31:16] != 16'd0) ||
+                                (if2bus_req_addr_i[1:0]   != 2'd0);
+
+    // 6.3 IF 响应控制。请求接受沿同时执行同步读，沿后可见新结果。
+    always @(posedge clk_i) begin
+        if (!rst_ni) begin
+            if_valid_q <= 1'b0;
+            if_error_q <= 1'b0;
+        end else if (if_req_fire) begin
+            if_valid_q <= 1'b1;
+            if_error_q <= if_bad_addr;
+        end else if (if_rsp_fire) begin
+            if_valid_q <= 1'b0;
+            if_error_q <= 1'b0;
+        end
+    end
+
+    // 6.4 AHB 要覆盖 BRAM 输出且 IF 仍受阻时，只保存第一次的旧值。
+    always @(posedge clk_i) begin
+        if (!rst_ni) begin
+            if_held_q      <= 1'b0;
+            if_hold_data_q <= 32'd0;
+        end else if (if_req_fire || if_rsp_fire) begin
+            if_held_q <= 1'b0;
+        end else if (if_valid_q && !if_error_q && !if_held_q &&
+                     memory_read_enable) begin
+            if_held_q      <= 1'b1;
+            if_hold_data_q <= memory_read_data;
+        end
+    end
+
+    // 6.5 IF 响应译码。无效或错误返回零数据，非法地址不读阵列。
+    assign bus2if_rsp_valid_o = rst_ni && if_valid_q;
+    assign bus2if_rsp_err_o   = bus2if_rsp_valid_o && if_error_q;
+
+    always @(*) begin
+        bus2if_rsp_data_o = 32'd0;
+
+        if (bus2if_rsp_valid_o && !if_error_q) begin
+            if (if_held_q) begin
+                bus2if_rsp_data_o = if_hold_data_q;
+            end else begin
+                bus2if_rsp_data_o = memory_read_data;
+            end
+        end
+    end
+
+    // 7. AHB 端口控制。读在 PREPARE 执行，写只在成功完成沿执行一次。
     // 写权限使用boot_owner_q，地址之后的mode/来源变化不会改变旧事务权限。
     assign memory_read_enable  = rst_ni && (state_q == ST_PREPARE) && !write_q;
     assign memory_write_enable = rst_ni && (state_q == ST_COMPLETE) && write_q &&
                                  boot_owner_q && ahb2slv_hready_i;
-    assign memory_enable       = memory_read_enable || memory_write_enable;
+    // 7.1 仅使用本沿握手的合法 PC，与 AHB 读写使能互斥。
+    assign if_read_enable = if_req_fire && !if_bad_addr;
+    assign memory_enable  = memory_read_enable || memory_write_enable ||
+                            if_read_enable;
+
+    always @(*) begin
+        memory_word_addr = word_addr_q;
+
+        if (if_read_enable) begin
+            memory_word_addr = if2bus_req_addr_i[15:2];
+        end
+    end
 
     instr_rom u_rom (
         .clk_i       (clk_i),
         .en_rom_i    (memory_enable),
         .we_rom_i    (memory_write_enable),
-        .addr_rom_i  (word_addr_q),
+        .addr_rom_i  (memory_word_addr),
         .wdata_rom_i (write_data_q),
         .instr_rom_o (memory_read_data)
     );

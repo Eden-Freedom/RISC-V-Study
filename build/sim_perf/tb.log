@@ -1,0 +1,9 @@
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+Start time: 23:11:27 on Dec 12,2026
+vlog -sv -work work D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_coremark_perf.sv -l tb.log 
+-- Compiling module tb_coremark_perf
+
+Top level modules:
+	tb_coremark_perf
+End time: 23:11:27 on Dec 12,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0

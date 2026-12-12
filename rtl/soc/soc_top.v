@@ -46,7 +46,7 @@ module soc_top #(
     // 两个外部类来源进MEIP；TIMER独立进MTIP，不与其混合。
     assign irq_external = irq_external_i || irq_uart;
 
-    // 1. native请求/响应：IF、LSU、BOOT经唯一AHB主机访问同一ROM/RAM。
+    // 1. IF 直连 ROM。fabric 内部分流 LSU，合法 RAM 直连，其他请求和 BOOT 走 AHB。
     wire if2bus_req_valid, bus2if_req_ready, bus2if_rsp_valid, bus2if_rsp_err, if2bus_rsp_ready;
     wire [31:0] if2bus_req_addr, bus2if_rsp_data;
     wire lsu2bus_req_valid, lsu2bus_req_write, bus2lsu_req_ready;

@@ -743,19 +743,27 @@ module board_boot_case_s75e #(
             if (cpu_rst_n) begin
                 cpu_cycles = cpu_cycles+1;
                 if (dut.soc_top_inst.cpu.trap_enter || dut.soc_top_inst.cpu.trap_return) $fatal(1,"unexpected CPU trap");
-                if (if2bus_req_valid && bus2if_req_ready) begin
-                    if (if_pending || if2bus_req_addr[1:0] != 0 || if2bus_req_addr > 48 ||
-                        (if_requests == 0 && if2bus_req_addr != 0) || release_age < 3)
-                        $fatal(1,"CPU first fetch PC0 or IF lifecycle");
-                    saved_if_addr = if2bus_req_addr;
-                    if_pending = 1;
-                    if_requests = if_requests+1;
-                end
+                // IF 最多一笔待响应。先核对旧响应，再登记本沿新地址。
                 if (bus2if_rsp_valid && if2bus_rsp_ready) begin
-                    if (!if_pending || bus2if_rsp_err || bus2if_rsp_data !== image_word(saved_if_addr/4))
-                        $fatal(1,"CPU IF address data pairing");
-                    if_pending = 0;
-                    if_responses = if_responses+1;
+                    if (!if_pending || bus2if_rsp_err !== 1'b0 ||
+                        bus2if_rsp_data !== image_word(saved_if_addr/4)) begin
+                        $fatal(1, "CPU IF address data pairing");
+                    end
+
+                    if_pending   = 0;
+                    if_responses = if_responses + 1;
+                end
+
+                if (if2bus_req_valid && bus2if_req_ready) begin
+                    if (if_pending || if2bus_req_addr[1:0] != 0 ||
+                        if2bus_req_addr > 48 || release_age < 3 ||
+                        (if_requests == 0 && if2bus_req_addr != 0)) begin
+                        $fatal(1, "CPU first fetch PC0 or IF lifecycle");
+                    end
+
+                    saved_if_addr = if2bus_req_addr;
+                    if_pending    = 1;
+                    if_requests   = if_requests + 1;
                 end
                 if (lsu2bus_req_valid && bus2lsu_req_ready) begin
                     case (lsu_requests)

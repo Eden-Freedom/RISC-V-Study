@@ -5,7 +5,7 @@
 范围：保持当前 board_top 的 CPU、AHB/APB、ROM/RAM、UART下载/启动、UART、定时器、GPIO36。
 原发布目录未删除、移动或改写。以下排除均指不进入精简交付包。
 分类参照 TinyRiscV 的 rtl/core、rtl/soc、rtl/perips、rtl/utils、fpga/constrs、tb、sim；增加 bus/boot 对应本 SoC 的真实模块。
-总计：36个RTL .v + 2个.vh + 1个XDC + 2个板级TB + 3个仿真向量 + 3个文件清单/执行入口。另附本清单和SHA256清单。
+硬件核心：36个RTL .v + 2个.vh + 1个XDC + 2个板级TB + 3个仿真向量 + 3个文件清单/执行入口。另附C软件支持、README、验证记录和SHA256清单；当前总文件数56。
 
 一、保留清单（原路径 -> 交付路径）
 
@@ -85,7 +85,7 @@ fpga/create_project.tcl               Vivado建工程入口（不自动综合/�
 8. tb_download_hold_s93c 通过真实board_top下载hello，覆盖保持、短脉冲拒绝、启动及持续运行；必须同时带三个.mem。
 9. tb_hello_board_s81b 包含原机器绝对路径，精简包以可迁移的下载保持用例覆盖hello运行。
 10. 不附bit/DCP/IP工程缓存；原RTL没有外部readmem初始化依赖，程序由UART下载。实板运行仍需外部主机发送协议镜像。
-11. 当前交付是硬件源码+板级仿真包。若要求开箱实板演示，应另附 accepted_artifacts/firmware/hello.bin、tools/download.py（pyserial3.5）及烧录说明；已验收bit可选。
+11. 当前交付已补充裸机C支持及主机下载工具；按README编译sw/main.c得到bin并通过tools/download.py下载。已验收bit仍在原发布包中，本包可从RTL自行构建。
 12. 精简包不能继续使用原49源 rtl_files.json、原xpr及原MANIFEST；使用新入口和本包的SHA256清单。
 
 三、运行方式（从精简交付目录执行）
@@ -685,11 +685,8 @@ my_rtl_v2/sw/build_gpio_pins.sh | 软件开发与测试源码；hello 指令已�
 my_rtl_v2/sw/build_hello.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/build_runtime.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/build_timer_irq.sh | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
-my_rtl_v2/sw/linker.ld | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
-my_rtl_v2/sw/start.S | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/tests/full64/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/tests/gpio_pins/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
-my_rtl_v2/sw/tests/hello/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/tests/runtime/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/tests/timer_irq/context_probe.S | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
 my_rtl_v2/sw/tests/timer_irq/main.c | 软件开发与测试源码；hello 指令已编码在交付仿真向量中
@@ -704,7 +701,6 @@ my_rtl_v2/tools/check_download_hold.py | 原开发/验收流程工具；依赖�
 my_rtl_v2/tools/check_power_cycle.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
 my_rtl_v2/tools/check_project.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
 my_rtl_v2/tools/compile_board.ps1 | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
-my_rtl_v2/tools/download.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
 my_rtl_v2/tools/export_fpga.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
 my_rtl_v2/tools/export_sim.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
 my_rtl_v2/tools/make_full64.py | 原开发/验收流程工具；依赖旧布局和49源清单，精简包另给独立入口
@@ -726,3 +722,12 @@ requirements-v1.txt | 原工程/说明/清单或中间产物；适用于原发�
 
 五、核验结果
 详见VALIDATION.txt；两个板级仿真通过，Vivado工程创建通过，原始包校验通过。本次未重新综合/布局布线/烧板。
+
+六、C编译与下载使用说明补充
+README.md：工程功能、FPGA部署、C编译、UART下载与常见问题。
+my_rtl_v2/sw/start.S -> sw/start.S
+my_rtl_v2/sw/linker.ld -> sw/linker.ld
+my_rtl_v2/sw/tests/hello/main.c -> sw/main.c
+my_rtl_v2/tools/download.py -> tools/download.py
+requirements.txt：主机下载工具依赖pyserial==3.5，使用UV管理。
+新增软件支持只包含启动代码、链接脚本、单个hello示例与协议下载器，不引入历史软件测试或缓存。

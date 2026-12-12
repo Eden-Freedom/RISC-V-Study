@@ -1,0 +1,908 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dD:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/build/sim_ifrom
+T_opt
+!s110 1797088282
+VGCk5EX:XP52]MmiJD`15G3
+04 12 4 work tb_ifrom_p11 fast 0
+=1-d853bc39166b-6b1d641a-88-34a0
+o-quiet -auto_acc_if_foreign -work work
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vahb_interconnect
+Z2 !s110 1797088280
+!i10b 1
+!s100 8OZL_?4;W?4=Ld[E_:PLm2
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IQUYE@U563gS4:]e_`_iEa3
+R0
+Z4 w1796280427
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v
+!i122 2
+L0 4 102
+Z5 VDg1SIo80bB@j0V0VzS_@n1
+Z6 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z7 !s108 1797088279.000000
+Z8 !s107 D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core/cpu_op_defs.vh|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core/cpu_defs.vh|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ifrom_p11.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v|
+Z9 !s90 -work|work|+incdir+D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ifrom_p11.v|-l|compile.log|
+!i113 0
+Z10 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z11 !s92 -work work {+incdir+D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core} -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+vahb_master
+R2
+!i10b 1
+!s100 g_BA;[GI^aam]Dd[E=c5;2
+R3
+I1a9hMo7Mn]BOJe0H><WYe3
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v
+!i122 2
+L0 3 116
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vahb_ram_slave
+R2
+!i10b 1
+!s100 X8;LQJ2BLhS_7l]zhUF:I2
+R3
+IFDfU0IoWok4Cg_o7aC2bb2
+R0
+w1797076254
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v
+!i122 2
+L0 5 188
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vahb_rom_slave
+R2
+!i10b 1
+!s100 e?nUHXQW;d@Q3J;3oe7WM2
+R3
+Ii6;N=XP9Uk0NTLh6geMe?3
+R0
+w1797075579
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v
+!i122 2
+L0 4 273
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vahb_to_apb_bridge
+R2
+!i10b 1
+!s100 ZaZT:DTG]`@MPV9:eRd`?0
+R3
+I6SRe0L<di80`?6XeUm_UW0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v
+!i122 2
+L0 4 200
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vapb_decoder
+R2
+!i10b 1
+!s100 1O?hTOG9Oj_0Ul4CS^1BZ2
+R3
+I1I5h<I@@YdU?BGg40Fk0P1
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v
+!i122 2
+L0 5 83
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vapb_peripherals
+R2
+!i10b 1
+!s100 aUCNd1Nco0cRd1R4VnO8e2
+R3
+IkUVOGEXOjkeMTg22TD_PB2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v
+!i122 2
+L0 5 161
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vboard_top
+R2
+!i10b 1
+!s100 DT^5RjYVlXzAaDS8Q<]O90
+R3
+IFQc?DSMlD^fmBgCC]LRUP0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v
+!i122 2
+L0 4 61
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vboot_command_exec
+R2
+!i10b 1
+!s100 @cV8o;PJmSKE3jDNzX7m00
+R3
+IV<:;G]UjF5_MN9^`T9<a00
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v
+!i122 2
+L0 4 593
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vboot_ctrl
+R2
+!i10b 1
+!s100 ]7ZUf8d1<F0hodoKN32Y>2
+R3
+I>=_zVB=MFWf?=2VPB24Mf2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v
+!i122 2
+L0 4 87
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vboot_frame_rx
+R2
+!i10b 1
+!s100 CV^OW_fPR@QjjHQaG]h110
+R3
+IcI0Eja_>kLOh_WUGI[`8G2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v
+!i122 2
+L0 4 309
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vboot_reply_tx
+R2
+!i10b 1
+!s100 :aDoid7aiMLU0Whi>5h<k3
+R3
+IUXCXzHjzng6MDZ8A=7D[>1
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v
+!i122 2
+L0 4 188
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vboot_switch_filter
+R2
+!i10b 1
+!s100 j]zV[O;[>iZ9U>VehbzmQ1
+R3
+IWTnfXY]9Hn@1on6]bUKXB2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v
+!i122 2
+L0 4 42
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vcpu_core
+R2
+!i10b 1
+!s100 7[ZDJ9JncPD:j]3c[e3dY3
+R3
+IOOlT2k3C`UKg@I[Z4X[3_2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v
+!i122 2
+L0 23 349
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vcrc32_stream
+R2
+!i10b 1
+!s100 nXl0z3l3I9>24H0<WeF=30
+R3
+I]kn:H_HHmf_d_zffzib@Z2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v
+!i122 2
+L0 5 52
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vcsr
+R2
+!i10b 1
+!s100 DlUojg_5MHQ?1SG1efI5I0
+R3
+I8@I@kj]XzYkTTA1OhiSbB2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v
+!i122 2
+L0 23 169
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vdata_ram
+R2
+!i10b 1
+!s100 cYoE:aE2k92H:WTgaYn`C1
+R3
+IzUnH`ZS]SHmTYW3m_^;lJ0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v
+!i122 2
+L0 3 19
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vdecode
+R2
+!i10b 1
+!s100 UWd1HOD<19Tm]Z80bEW4P2
+R3
+IJ<LTn0C24@MRBNhcAej?L3
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v
+!i122 2
+L0 23 221
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vdiv
+R2
+!i10b 1
+!s100 g2Ne=3_cec5G1g[@ezoLn1
+R3
+IL=1V1zP6?b`A3ATGOi5H53
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v
+!i122 2
+L0 2 115
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vex
+R2
+!i10b 1
+!s100 >C`37Mg_iYLhJ4Dm8inQV0
+R3
+IBL4W_K62hlAPUYSTWWQ_k0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v
+!i122 2
+L0 23 847
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vfetch
+R2
+!i10b 1
+!s100 eV`L_n6jzIhc[_hhO7JDY3
+R3
+IW]QUSDeVO61W5RabVV[Sb3
+R0
+Z12 w1797074798
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v
+!i122 2
+L0 3 117
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vgpio
+R2
+!i10b 1
+!s100 9]@bP<;@E:HG9T?>B1Y671
+R3
+I0ZSThm1U4=J8@81z:W1U^2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v
+!i122 2
+L0 5 177
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vid_ex
+R2
+!i10b 1
+!s100 LGEh[BACYa>NbnFOMZbAN0
+R3
+I>ba17X1:fKEk<QKVljfGC0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v
+!i122 2
+L0 23 75
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vif_id
+R2
+!i10b 1
+!s100 ggVFN<F>nhdjS@H]X>QK@0
+R3
+IVo^XLZ@GKcOLFF^klPlR^1
+R0
+R12
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v
+!i122 2
+L0 3 69
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vinstr_rom
+R2
+!i10b 1
+!s100 iZ`UXQ7[zBTJ_0goY>Ida2
+R3
+IgA;T6jcSO0noCTPYUU;[;2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v
+!i122 2
+L0 3 18
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vregs
+R2
+!i10b 1
+!s100 AeQmoKm?XEI[R62>W8NLi0
+R3
+ImmYTT[[e^eA6Ymef`d@MZ0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v
+!i122 2
+L0 23 48
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vsoc_memory_bus
+R2
+!i10b 1
+!s100 bHE_kHDo43ddfiYaOi]Mf3
+R3
+I:YdmAi3mNjE]X01N9^Cm:3
+R0
+w1797088131
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v
+!i122 2
+L0 5 307
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vsoc_top
+R2
+!i10b 1
+!s100 Y;<E109U<o=Z`U78C0c612
+R3
+IUdB[1N`;Ti79lVm5VWblK1
+R0
+w1797088142
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v
+!i122 2
+L0 5 214
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vsp_mem
+R2
+!i10b 1
+!s100 dRNYkTCKnoeVzV?i0iHYM0
+R3
+I:GjQ4YkV9SabNTTmchmVk3
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v
+!i122 2
+L0 4 29
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vtb_ifrom_p11
+R2
+!i10b 1
+!s100 g=mCiT3@YhAQ4l><I5QiD1
+R3
+IXdNOKXSCMMGGZ>QmO>X3D3
+R0
+w1797088192
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ifrom_p11.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ifrom_p11.v
+!i122 2
+L0 3 342
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vtimer
+R2
+!i10b 1
+!s100 ^XBSg20dDW:HaZhfJR3:F3
+R3
+I90S_b_EL]7zVaogd@84PP3
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v
+!i122 2
+L0 5 234
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vuart
+R2
+!i10b 1
+!s100 4EndOlS;nH3[87Jb2i^9b3
+R3
+IiniSmcZz;f08ZeY@mEk^?0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v
+!i122 2
+L0 4 239
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vuart_byte_fifo
+R2
+!i10b 1
+!s100 ^5S8Dd9Cm@0S55iFKkgZn1
+R3
+IZN>Y@[NQBk>7aP6<nIeVj0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v
+!i122 2
+L0 4 97
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vuart_downloader
+R2
+!i10b 1
+!s100 B3mjoa@T_aPj>BC;DKOeD2
+R3
+IahPYK:;kk;nP[:A[<c]7[2
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v
+!i122 2
+L0 4 149
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vuart_rx_queue
+R2
+!i10b 1
+!s100 2<]WVJ<@>i=9SWOamVzfd0
+R3
+I<1o3W^f?V5=d=MB3kSl7]3
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v
+!i122 2
+L0 4 205
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vuart_tx
+R2
+!i10b 1
+!s100 6HG`Q<AEJEVoELR3Fe]^A1
+R3
+I2S;3>?0T`<ZK7F=HXL4SK0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v
+!i122 2
+L0 23 113
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1
+vuart_tx_queue
+R2
+!i10b 1
+!s100 QgEn23B]RIPPa>O]GA9<a1
+R3
+I54XidoNI6>Ae5P;nK`<9Y0
+R0
+R4
+8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v
+FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v
+!i122 2
+L0 4 65
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R11
+R1

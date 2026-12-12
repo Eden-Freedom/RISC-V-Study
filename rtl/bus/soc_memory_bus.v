@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
-// CPU外的统一存储/外围总线：唯一master、互连、ROM、RAM及AHB→APB桥。
-// 本连接层不另写状态机；APB事务状态保存在u_bridge中，APB译码与目标由上层连接。
+// IF 直连 ROM，合法数据 RAM 请求直连 u_ram，其他 LSU 请求和 BOOT 经唯一 AHB 主机。
+// lsu_route_q 只记录当前 LSU 响应来源，APB 协议状态仍由 u_bridge 管理。
 module soc_memory_bus (
     input  wire        clk_i,                                   // 总线时钟，上升沿采样
     input  wire        rst_ni,                                  // 系统低有效复位；BOOT期间必须继续工作
@@ -79,28 +79,112 @@ module soc_memory_bus (
     wire        bridge_ready;
     wire        bridge_error;
 
-    // 3. 请求仲裁与响应保存：IF/LSU/BOOT都由此实例接收，不直接访问阵列。
+    // 3a. LSU 在途事务的归属。只有响应被消费后才能再接收请求。
+    localparam [1:0] LSU_FREE  = 2'd0;
+    localparam [1:0] LSU_LOCAL = 2'd1;
+    localparam [1:0] LSU_SLOW  = 2'd2;
+
+    reg  [1:0]  lsu_route_q;
+    reg  [1:0]  lsu_route_d;
+    wire        ram_hit;
+    wire        size_ok;
+    wire        use_local;
+    wire        lsu_offer;
+    wire        local_req_valid;
+    wire        local_req_ready;
+    wire        local_rsp_valid;
+    wire        local_rsp_ready;
+    wire [31:0] local_rsp_data;
+    wire        slow_req_valid;
+    wire        slow_req_ready;
+    wire        slow_rsp_valid;
+    wire        slow_rsp_ready;
+    wire [31:0] slow_rsp_data;
+    wire        slow_rsp_err;
+
+    // 3b. 只分流请求。完整字节地址先检查 32 KiB 窗口，再检查大小和对齐。
+    assign ram_hit = (lsu2bus_req_addr_i[31:15] == 17'h02000);
+    assign size_ok = (lsu2bus_req_size_i == 3'd0) ||
+                     ((lsu2bus_req_size_i == 3'd1) && !lsu2bus_req_addr_i[0]) ||
+                     ((lsu2bus_req_size_i == 3'd2) && (lsu2bus_req_addr_i[1:0] == 2'b00));
+
+    assign use_local       = ram_hit && size_ok;
+    assign lsu_offer       = rst_ni && !mode_boot_i && (lsu_route_q == LSU_FREE) &&
+                             lsu2bus_req_valid_i;
+    assign local_req_valid = lsu_offer && use_local;
+    assign slow_req_valid  = lsu_offer && !use_local;
+
+    assign bus2lsu_req_ready_o = (local_req_valid && local_req_ready) ||
+                                 (slow_req_valid && slow_req_ready);
+
+    // 3c. 归属转移。握手沿锁住路径，不能拿下一笔请求的地址选择旧响应。
+    always @(*) begin
+        lsu_route_d = lsu_route_q;
+
+        case (lsu_route_q)
+            LSU_FREE: begin
+                if (local_req_valid && local_req_ready) begin
+                    lsu_route_d = LSU_LOCAL;
+                end else if (slow_req_valid && slow_req_ready) begin
+                    lsu_route_d = LSU_SLOW;
+                end
+            end
+
+            LSU_LOCAL, LSU_SLOW: begin
+                if (bus2lsu_rsp_valid_o && lsu2bus_rsp_ready_i) begin
+                    lsu_route_d = LSU_FREE;
+                end
+            end
+
+            default: begin
+                lsu_route_d = LSU_FREE;
+            end
+        endcase
+    end
+
+    // 3d. 归属寄存器与主机、RAM 使用同一低有效同步复位。
+    always @(posedge clk_i) begin
+        if (!rst_ni) begin
+            lsu_route_q <= LSU_FREE;
+        end else begin
+            lsu_route_q <= lsu_route_d;
+        end
+    end
+
+    // 3e. 响应只交给已登记的来源。本地合法访问不会产生总线错误。
+    assign local_rsp_ready = rst_ni && (lsu_route_q == LSU_LOCAL) && lsu2bus_rsp_ready_i;
+    assign slow_rsp_ready  = rst_ni && (lsu_route_q == LSU_SLOW)  && lsu2bus_rsp_ready_i;
+
+    assign bus2lsu_rsp_valid_o = rst_ni &&
+                                 (((lsu_route_q == LSU_LOCAL) && local_rsp_valid) ||
+                                  ((lsu_route_q == LSU_SLOW)  && slow_rsp_valid));
+
+    assign bus2lsu_rsp_data_o = (lsu_route_q == LSU_LOCAL) ? local_rsp_data : slow_rsp_data;
+    assign bus2lsu_rsp_err_o  = rst_ni && (lsu_route_q == LSU_SLOW) && slow_rsp_err;
+
+    // 3f. 主机只接收 LSU 慢请求和 BOOT。IF 保持直连。
     ahb_master u_master (
         .clk_i                       (clk_i),
         .rst_ni                      (rst_ni),
         .mode_boot_i                 (mode_boot_i),
-        .if2bus_req_valid_i          (if2bus_req_valid_i),
-        .if2bus_req_addr_i           (if2bus_req_addr_i),
-        .bus2if_req_ready_o          (bus2if_req_ready_o),
-        .bus2if_rsp_valid_o          (bus2if_rsp_valid_o),
-        .bus2if_rsp_data_o           (bus2if_rsp_data_o),
-        .bus2if_rsp_err_o            (bus2if_rsp_err_o),
-        .if2bus_rsp_ready_i          (if2bus_rsp_ready_i),
-        .lsu2bus_req_valid_i         (lsu2bus_req_valid_i),
+        // IF 已直连 u_rom。关闭主机的旧请求入口，四个输出留空。
+        .if2bus_req_valid_i          (1'b0),
+        .if2bus_req_addr_i           (32'd0),
+        .bus2if_req_ready_o          (),
+        .bus2if_rsp_valid_o          (),
+        .bus2if_rsp_data_o           (),
+        .bus2if_rsp_err_o            (),
+        .if2bus_rsp_ready_i          (1'b0),
+        .lsu2bus_req_valid_i         (slow_req_valid),
         .lsu2bus_req_write_i         (lsu2bus_req_write_i),
         .lsu2bus_req_addr_i          (lsu2bus_req_addr_i),
         .lsu2bus_req_size_i          (lsu2bus_req_size_i),
         .lsu2bus_req_wdata_i         (lsu2bus_req_wdata_i),
-        .bus2lsu_req_ready_o         (bus2lsu_req_ready_o),
-        .bus2lsu_rsp_valid_o         (bus2lsu_rsp_valid_o),
-        .bus2lsu_rsp_data_o          (bus2lsu_rsp_data_o),
-        .bus2lsu_rsp_err_o           (bus2lsu_rsp_err_o),
-        .lsu2bus_rsp_ready_i         (lsu2bus_rsp_ready_i),
+        .bus2lsu_req_ready_o         (slow_req_ready),
+        .bus2lsu_rsp_valid_o         (slow_rsp_valid),
+        .bus2lsu_rsp_data_o          (slow_rsp_data),
+        .bus2lsu_rsp_err_o           (slow_rsp_err),
+        .lsu2bus_rsp_ready_i         (slow_rsp_ready),
         .boot2bus_req_valid_i        (boot2bus_req_valid_i),
         .boot2bus_req_write_i        (boot2bus_req_write_i),
         .boot2bus_req_addr_i         (boot2bus_req_addr_i),
@@ -152,6 +236,14 @@ module soc_memory_bus (
     ahb_rom_slave u_rom (
         .clk_i                       (clk_i),
         .rst_ni                      (rst_ni),
+        .mode_boot_i                 (mode_boot_i),
+        .if2bus_req_valid_i          (if2bus_req_valid_i),
+        .if2bus_req_addr_i           (if2bus_req_addr_i),
+        .bus2if_req_ready_o          (bus2if_req_ready_o),
+        .bus2if_rsp_valid_o          (bus2if_rsp_valid_o),
+        .bus2if_rsp_data_o           (bus2if_rsp_data_o),
+        .bus2if_rsp_err_o            (bus2if_rsp_err_o),
+        .if2bus_rsp_ready_i          (if2bus_rsp_ready_i),       
         .ahb2rom_hsel_i              (rom_selected),
         .ahb2slv_hready_i            (ahb2mst_hready),
         .mst2ahb_haddr_i             (mst2ahb_haddr),
@@ -169,6 +261,15 @@ module soc_memory_bus (
     ahb_ram_slave u_ram (
         .clk_i                       (clk_i),
         .rst_ni                      (rst_ni),
+        .local_req_valid_i           (local_req_valid),
+        .local_req_ready_o           (local_req_ready),
+        .local_req_addr_i            (lsu2bus_req_addr_i),
+        .local_req_size_i            (lsu2bus_req_size_i),
+        .local_req_write_i           (lsu2bus_req_write_i),
+        .local_req_wdata_i           (lsu2bus_req_wdata_i),
+        .local_rsp_valid_o           (local_rsp_valid),
+        .local_rsp_ready_i           (local_rsp_ready),
+        .local_rsp_data_o            (local_rsp_data),
         .ahb2ram_hsel_i              (ram_selected),
         .ahb2slv_hready_i            (ahb2mst_hready),
         .mst2ahb_haddr_i             (mst2ahb_haddr),
