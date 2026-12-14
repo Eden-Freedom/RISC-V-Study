@@ -14,7 +14,7 @@ module soc_memory_bus (
     output wire [31:0] bus2if_rsp_data_o,                       // 完整32位响应字
     output wire        bus2if_rsp_err_o,                        // 响应错误，高有效
     input  wire        if2bus_rsp_ready_i,                      // 来源可消费响应，高有效
-
+    input  wire        lsu2bus_fast_i,                          // 同步本地执行许可，快写同沿确认
     input  wire        lsu2bus_req_valid_i,                     // 请求有效，保持到接收
     input  wire        lsu2bus_req_write_i,                     // 1写0读
     input  wire [31:0] lsu2bus_req_addr_i,                      // 完整字节地址
@@ -101,20 +101,39 @@ module soc_memory_bus (
     wire        slow_rsp_ready;
     wire [31:0] slow_rsp_data;
     wire        slow_rsp_err;
-
+    reg         ram_run_q;
+    wire        fast_valid;
+    wire        fast_fire;
+    wire        fast_write_done;
     // 3b. 只分流请求。完整字节地址先检查 32 KiB 窗口，再检查大小和对齐。
     assign ram_hit = (lsu2bus_req_addr_i[31:15] == 17'h02000);
     assign size_ok = (lsu2bus_req_size_i == 3'd0) ||
                      ((lsu2bus_req_size_i == 3'd1) && !lsu2bus_req_addr_i[0]) ||
                      ((lsu2bus_req_size_i == 3'd2) && (lsu2bus_req_addr_i[1:0] == 2'b00));
 
+    // 3b-1. RUN 许可只经同步触发器到阵列。BOOT 到 RUN 后，CPU 还有两拍释放时间。
+    always @(posedge clk_i) begin
+        if (!rst_ni) begin
+            ram_run_q <= 1'b0;
+        end else begin
+            ram_run_q <= !mode_boot_i;
+        end
+    end
+
+    // 3b-2. fast_i 是独立的执行许可。快写接收与确认同沿，快读登记本地响应。
     assign use_local       = ram_hit && size_ok;
+    assign fast_valid      = rst_ni && ram_run_q && (lsu_route_q == LSU_FREE) &&
+                             lsu2bus_fast_i && use_local;
+    assign fast_fire       = fast_valid && local_req_ready;
+    assign fast_write_done = fast_fire && lsu2bus_req_write_i;
+
+    // 3b-3. 普通握手继续支持 P2.1 本地协议和慢路。同一请求绝不送到两个入口。
     assign lsu_offer       = rst_ni && !mode_boot_i && (lsu_route_q == LSU_FREE) &&
-                             lsu2bus_req_valid_i;
+                             lsu2bus_req_valid_i && !lsu2bus_fast_i;
     assign local_req_valid = lsu_offer && use_local;
     assign slow_req_valid  = lsu_offer && !use_local;
 
-    assign bus2lsu_req_ready_o = (local_req_valid && local_req_ready) ||
+    assign bus2lsu_req_ready_o = fast_fire || (local_req_valid && local_req_ready) ||
                                  (slow_req_valid && slow_req_ready);
 
     // 3c. 归属转移。握手沿锁住路径，不能拿下一笔请求的地址选择旧响应。
@@ -123,7 +142,9 @@ module soc_memory_bus (
 
         case (lsu_route_q)
             LSU_FREE: begin
-                if (local_req_valid && local_req_ready) begin
+
+                if ((fast_fire && !lsu2bus_req_write_i) ||
+                    (local_req_valid && local_req_ready)) begin
                     lsu_route_d = LSU_LOCAL;
                 end else if (slow_req_valid && slow_req_ready) begin
                     lsu_route_d = LSU_SLOW;
@@ -155,11 +176,13 @@ module soc_memory_bus (
     assign local_rsp_ready = rst_ni && (lsu_route_q == LSU_LOCAL) && lsu2bus_rsp_ready_i;
     assign slow_rsp_ready  = rst_ni && (lsu_route_q == LSU_SLOW)  && lsu2bus_rsp_ready_i;
 
+    // 快写在接收沿返回成功且数据为零，不占用下一拍的路由。
     assign bus2lsu_rsp_valid_o = rst_ni &&
-                                 (((lsu_route_q == LSU_LOCAL) && local_rsp_valid) ||
+                                 (fast_write_done ||
+                                  ((lsu_route_q == LSU_LOCAL) && local_rsp_valid) ||
                                   ((lsu_route_q == LSU_SLOW)  && slow_rsp_valid));
 
-    assign bus2lsu_rsp_data_o = (lsu_route_q == LSU_LOCAL) ? local_rsp_data : slow_rsp_data;
+    assign bus2lsu_rsp_data_o = (lsu_route_q == LSU_SLOW) ? slow_rsp_data : local_rsp_data;
     assign bus2lsu_rsp_err_o  = rst_ni && (lsu_route_q == LSU_SLOW) && slow_rsp_err;
 
     // 3f. 主机只接收 LSU 慢请求和 BOOT。IF 保持直连。
@@ -243,7 +266,7 @@ module soc_memory_bus (
         .bus2if_rsp_valid_o          (bus2if_rsp_valid_o),
         .bus2if_rsp_data_o           (bus2if_rsp_data_o),
         .bus2if_rsp_err_o            (bus2if_rsp_err_o),
-        .if2bus_rsp_ready_i          (if2bus_rsp_ready_i),       
+        .if2bus_rsp_ready_i          (if2bus_rsp_ready_i),      
         .ahb2rom_hsel_i              (rom_selected),
         .ahb2slv_hready_i            (ahb2mst_hready),
         .mst2ahb_haddr_i             (mst2ahb_haddr),
@@ -261,6 +284,7 @@ module soc_memory_bus (
     ahb_ram_slave u_ram (
         .clk_i                       (clk_i),
         .rst_ni                      (rst_ni),
+        .fast_valid_i                (fast_valid),
         .local_req_valid_i           (local_req_valid),
         .local_req_ready_o           (local_req_ready),
         .local_req_addr_i            (lsu2bus_req_addr_i),

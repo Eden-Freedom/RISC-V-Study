@@ -10,16 +10,16 @@ z2
 cModel Technology
 Z0 dD:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/build/sim_ram
 T_opt
-!s110 1797088262
-VTmE`8dM6LR]A0j`bPzGEC0
+!s110 1797091011
+VoZWhmD9H1L;Q][Qa[:kY:3
 04 10 4 work tb_ram_p21 fast 0
-=1-d853bc39166b-6b1d6405-3a0-5f20
+=1-d853bc39166b-6b1d6ec2-2dc-7d30
 o-quiet -auto_acc_if_foreign -work work
 Z1 tCvgOpt 0
 n@_opt
 OL;O;2020.4;71
 vahb_interconnect
-Z2 !s110 1797088259
+Z2 !s110 1797091008
 !i10b 1
 !s100 8OZL_?4;W?4=Ld[E_:PLm2
 Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
@@ -28,14 +28,14 @@ R0
 Z4 w1796280427
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v
-!i122 0
+!i122 1
 L0 4 102
 Z5 VDg1SIo80bB@j0V0VzS_@n1
 Z6 OL;L;2020.4;71
 r1
 !s85 0
 31
-Z7 !s108 1797088258.000000
+Z7 !s108 1797091008.000000
 Z8 !s107 D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core/cpu_op_defs.vh|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core/cpu_defs.vh|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ram_p21.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v|
 Z9 !s90 -work|work|+incdir+D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_interconnect.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v|D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ram_p21.v|-l|compile.log|
 !i113 0
@@ -52,7 +52,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_master.v
-!i122 0
+!i122 1
 L0 3 116
 R5
 R6
@@ -69,15 +69,15 @@ R1
 vahb_ram_slave
 R2
 !i10b 1
-!s100 X8;LQJ2BLhS_7l]zhUF:I2
+!s100 ScJN:S1AnJaIeEk=W;M0E3
 R3
-IFDfU0IoWok4Cg_o7aC2bb2
+IbmILX0VoHn3=l_gWZ066h0
 R0
-Z12 w1797076254
+w1797090835
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_ram_slave.v
-!i122 0
-L0 5 188
+!i122 1
+L0 5 214
 R5
 R6
 r1
@@ -100,7 +100,7 @@ R0
 w1797075579
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_rom_slave.v
-!i122 0
+!i122 1
 L0 4 273
 R5
 R6
@@ -124,7 +124,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\ahb_to_apb_bridge.v
-!i122 0
+!i122 1
 L0 4 200
 R5
 R6
@@ -148,7 +148,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_decoder.v
-!i122 0
+!i122 1
 L0 5 83
 R5
 R6
@@ -172,7 +172,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\apb_peripherals.v
-!i122 0
+!i122 1
 L0 5 161
 R5
 R6
@@ -196,7 +196,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\board_top.v
-!i122 0
+!i122 1
 L0 4 61
 R5
 R6
@@ -211,7 +211,7 @@ R10
 R11
 R1
 vboot_command_exec
-Z13 !s110 1797088258
+R2
 !i10b 1
 !s100 @cV8o;PJmSKE3jDNzX7m00
 R3
@@ -220,7 +220,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_command_exec.v
-!i122 0
+!i122 1
 L0 4 593
 R5
 R6
@@ -235,7 +235,7 @@ R10
 R11
 R1
 vboot_ctrl
-R13
+R2
 !i10b 1
 !s100 ]7ZUf8d1<F0hodoKN32Y>2
 R3
@@ -244,7 +244,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_ctrl.v
-!i122 0
+!i122 1
 L0 4 87
 R5
 R6
@@ -259,7 +259,7 @@ R10
 R11
 R1
 vboot_frame_rx
-R13
+R2
 !i10b 1
 !s100 CV^OW_fPR@QjjHQaG]h110
 R3
@@ -268,7 +268,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_frame_rx.v
-!i122 0
+!i122 1
 L0 4 309
 R5
 R6
@@ -283,7 +283,7 @@ R10
 R11
 R1
 vboot_reply_tx
-R13
+R2
 !i10b 1
 !s100 :aDoid7aiMLU0Whi>5h<k3
 R3
@@ -292,7 +292,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_reply_tx.v
-!i122 0
+!i122 1
 L0 4 188
 R5
 R6
@@ -307,7 +307,7 @@ R10
 R11
 R1
 vboot_switch_filter
-R13
+R2
 !i10b 1
 !s100 j]zV[O;[>iZ9U>VehbzmQ1
 R3
@@ -316,7 +316,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\boot_switch_filter.v
-!i122 0
+!i122 1
 L0 4 42
 R5
 R6
@@ -333,14 +333,14 @@ R1
 vcpu_core
 R2
 !i10b 1
-!s100 7[ZDJ9JncPD:j]3c[e3dY3
+!s100 ecI`bG;PAML[FmbK]EPoX1
 R3
-IOOlT2k3C`UKg@I[Z4X[3_2
+IY7L82cL[mYblWNh32kb<;3
 R0
-R4
+w1797090536
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\cpu_core.v
-!i122 0
+!i122 1
 L0 23 349
 R5
 R6
@@ -355,7 +355,7 @@ R10
 R11
 R1
 vcrc32_stream
-R13
+R2
 !i10b 1
 !s100 nXl0z3l3I9>24H0<WeF=30
 R3
@@ -364,7 +364,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\crc32_stream.v
-!i122 0
+!i122 1
 L0 5 52
 R5
 R6
@@ -388,7 +388,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\csr.v
-!i122 0
+!i122 1
 L0 23 169
 R5
 R6
@@ -412,7 +412,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\data_ram.v
-!i122 0
+!i122 1
 L0 3 19
 R5
 R6
@@ -436,7 +436,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\decode.v
-!i122 0
+!i122 1
 L0 23 221
 R5
 R6
@@ -460,7 +460,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\div.v
-!i122 0
+!i122 1
 L0 2 115
 R5
 R6
@@ -477,15 +477,15 @@ R1
 vex
 R2
 !i10b 1
-!s100 >C`37Mg_iYLhJ4Dm8inQV0
+!s100 dk[1P;W4gS^PhAFT3>g6[3
 R3
-IBL4W_K62hlAPUYSTWWQ_k0
+IF]>d10?]Q577biTdILdXb1
 R0
-R4
+w1797090493
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\ex.v
-!i122 0
-L0 23 847
+!i122 1
+L0 23 956
 R5
 R6
 r1
@@ -505,10 +505,10 @@ R2
 R3
 IW]QUSDeVO61W5RabVV[Sb3
 R0
-Z14 w1797074798
+Z12 w1797074798
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\fetch.v
-!i122 0
+!i122 1
 L0 3 117
 R5
 R6
@@ -532,7 +532,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\gpio.v
-!i122 0
+!i122 1
 L0 5 177
 R5
 R6
@@ -556,7 +556,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\id_ex.v
-!i122 0
+!i122 1
 L0 23 75
 R5
 R6
@@ -577,10 +577,10 @@ R2
 R3
 IVo^XLZ@GKcOLFF^klPlR^1
 R0
-R14
+R12
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\if_id.v
-!i122 0
+!i122 1
 L0 3 69
 R5
 R6
@@ -604,7 +604,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\instr_rom.v
-!i122 0
+!i122 1
 L0 3 18
 R5
 R6
@@ -628,7 +628,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\core\reg.v
-!i122 0
+!i122 1
 L0 23 48
 R5
 R6
@@ -645,15 +645,15 @@ R1
 vsoc_memory_bus
 R2
 !i10b 1
-!s100 bHE_kHDo43ddfiYaOi]Mf3
+!s100 2Sc]GT95]_[3N>M=nEQIo0
 R3
-I:YdmAi3mNjE]X01N9^Cm:3
+IJU<Z<NjMDP1HJQI9Z?@MX0
 R0
-w1797088131
+w1797090729
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\bus\soc_memory_bus.v
-!i122 0
-L0 5 307
+!i122 1
+L0 5 331
 R5
 R6
 r1
@@ -669,15 +669,15 @@ R1
 vsoc_top
 R2
 !i10b 1
-!s100 Y;<E109U<o=Z`U78C0c612
+!s100 ZM]ln^EZXC>XY^nBe8K0e0
 R3
-IUdB[1N`;Ti79lVm5VWblK1
+Icn?@dAF3U1TAOBJ93PB_71
 R0
-w1797088142
+w1797090610
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\soc\soc_top.v
-!i122 0
-L0 5 214
+!i122 1
+L0 5 232
 R5
 R6
 r1
@@ -700,7 +700,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\utils\sp_mem.v
-!i122 0
+!i122 1
 L0 4 29
 R5
 R6
@@ -717,14 +717,14 @@ R1
 vtb_ram_p21
 R2
 !i10b 1
-!s100 27bNJ2jEj3JN@4mVLTA2B1
+!s100 cee1_k1LBXz<5b5T;iNA22
 R3
-IiLjoBPiOVbRmzAD3mH@nA2
+I8@3RN4d[E>Wo`=NYAUAUE3
 R0
-R12
+w1797090894
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ram_p21.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\tb\tb_ram_p21.v
-!i122 0
+!i122 1
 L0 3 459
 R5
 R6
@@ -748,7 +748,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\timer.v
-!i122 0
+!i122 1
 L0 5 234
 R5
 R6
@@ -772,7 +772,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart.v
-!i122 0
+!i122 1
 L0 4 239
 R5
 R6
@@ -796,7 +796,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_byte_fifo.v
-!i122 0
+!i122 1
 L0 4 97
 R5
 R6
@@ -820,7 +820,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\boot\uart_downloader.v
-!i122 0
+!i122 1
 L0 4 149
 R5
 R6
@@ -844,7 +844,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_rx_queue.v
-!i122 0
+!i122 1
 L0 4 205
 R5
 R6
@@ -868,7 +868,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx.v
-!i122 0
+!i122 1
 L0 23 113
 R5
 R6
@@ -892,7 +892,7 @@ R0
 R4
 8D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v
 FD:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\rtl\perips\uart_tx_queue.v
-!i122 0
+!i122 1
 L0 4 65
 R5
 R6

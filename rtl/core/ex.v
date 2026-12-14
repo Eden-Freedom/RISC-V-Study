@@ -48,7 +48,7 @@ module ex (
     output reg        redirect_ex_o, // 跳转、异常、中断和MRET共用的重定向事件
     output reg [31:0] redirect_addr_ex_o, // 重定向的完整目标字节地址
     output reg        flush_ex_o, // 清除IF/ID和ID/EX中的年轻指令
-
+    output wire lsu2bus_fast_o,      // 同步的本地 RAM 执行许可，高有效
     output wire lsu2bus_req_valid_o, // CPU访存单元送往总线：请求有效，须保持到请求被接收
     output wire lsu2bus_req_write_o, // CPU访存单元送往总线：请求方向，1写入、0读取
     output wire [31:0] lsu2bus_req_addr_o, // CPU访存单元送往总线：请求的完整字节地址
@@ -144,55 +144,108 @@ module ex (
 
   assign consume_ex_o = rst_ni && valid_ex_i && !stall_ex_o;
 
-    localparam [1:0] MEM_IDLE = 2'd0; // 空闲：检查指令并保存一次访存的全部字段
-  localparam [1:0] MEM_REQ = 2'd1; // 请求：等待总线接收，字段保持不变
-  localparam [1:0] MEM_WAIT = 2'd2; // 响应：停止发请求，等待并保存结果
-  localparam [1:0] MEM_DONE = 2'd3; // 完成：只用已保存结果写回或报错，然后释放指令
+  // A. LSU 状态。保留原四态编码，增加 RAM 读返回和首次请求受阻两态。
+  localparam [2:0] MEM_IDLE = 3'd0;
+  localparam [2:0] MEM_REQ  = 3'd1;
+  localparam [2:0] MEM_WAIT = 3'd2;
+  localparam [2:0] MEM_DONE = 3'd3;
+  localparam [2:0] RAM_LOAD = 3'd4;
+  localparam [2:0] RAM_HOLD = 3'd5;
 
-  reg [1:0] mem_state_q; // 保存当前访存状态
-// 只有没有已开始的多周期指令，才允许接收IRQ；不依赖取指是否已经返回。
-  assign irq_take = rst_ni && irq_eligible_ex_i &&
-                    (mem_state_q == MEM_IDLE) && !div_active_q && !div_wait_reg;
+  reg  [2:0]  mem_state_q;
+  reg  [2:0]  mem_state_d;
+  reg  [5:0]  mem_op_q;
+  reg  [4:0]  mem_rd_q;
+  reg  [31:0] mem_pc_q;
+  reg  [31:0] mem_addr_q;
+  reg         mem_write_q;
+  reg  [2:0]  mem_size_q;
+  reg  [31:0] mem_wdata_q;
+  reg  [31:0] mem_rdata_q;
+  reg         mem_err_q;
 
-  reg [5:0] mem_op_q; // 保存访存操作码，用于load扩展
-  reg [4:0] mem_rd_q; // 保存load的目标寄存器地址
-  reg [31:0] mem_pc_q; // 保存访存指令PC，用于异常返回地址
-  reg [31:0] mem_addr_q; // 保存访问地址，等待期间固定
-  reg mem_write_q; // 保存读写方向，1为store
-  reg [2:0] mem_size_q; // 保存访问大小，0/1/2分别为1/2/4字节
-  reg [31:0] mem_wdata_q; // 保存已摆好字节位置的写数据
-  reg [31:0] mem_rdata_q; // 保存握手接收的完整读数据
-  reg mem_err_q; // 保存握手接收的错误标志
-  
-  
-  wire mem_is_store_c = (op_ex_i == `CPU_OP_SB) || (op_ex_i == `CPU_OP_SH) || (op_ex_i == `CPU_OP_SW); // 当前指令是SB、SH或SW
-  
-  wire mem_is_load_c = (op_ex_i == `CPU_OP_LB) || (op_ex_i == `CPU_OP_LBU) || // 当前指令是LB、LBU、LH、LHU或LW
-      (op_ex_i == `CPU_OP_LH) || (op_ex_i == `CPU_OP_LHU) || (op_ex_i == `CPU_OP_LW);
-  
-      wire mem_is_op_c = mem_is_store_c || mem_is_load_c; // 当前指令需要访问数据总线
-  
-  wire [31:0] mem_addr_c = rs1_data_ex_i + imm_ex_i; // 基址加立即数；decode对store选择S型，对load选择I型
-  
-  wire [2:0] mem_size_c = ((op_ex_i == `CPU_OP_SB) || (op_ex_i == `CPU_OP_LB) || (op_ex_i == `CPU_OP_LBU)) ? 3'd0 : // 按操作码选择访问字节数
-      (((op_ex_i == `CPU_OP_SH) || (op_ex_i == `CPU_OP_LH) || (op_ex_i == `CPU_OP_LHU)) ? 3'd1 : 3'd2);
-  
-      wire mem_bad_align_c = ((mem_size_c == 3'd1) && mem_addr_c[0]) || // 半字地址必须为2的倍数，字地址必须为4的倍数
-      ((mem_size_c == 3'd2) && (mem_addr_c[1:0] != 2'd0));
-  
-      wire [31:0] mem_wdata_c = (mem_size_c == 3'd0) ? ({24'd0, rs2_data_ex_i[7:0]} << {mem_addr_c[1:0], 3'b000}) : // 将rs2低字节或低半字放到地址指定位置
-      ((mem_size_c == 3'd1) ? ({16'd0, rs2_data_ex_i[15:0]} << {mem_addr_c[1:0], 3'b000}) : rs2_data_ex_i);
-  
-  
-  assign lsu2bus_req_valid_o = rst_ni && (mem_state_q == MEM_REQ);
-  assign lsu2bus_req_write_o = mem_write_q;
-  assign lsu2bus_req_addr_o = mem_addr_q;
-  assign lsu2bus_req_size_o = mem_size_q;
-  assign lsu2bus_req_wdata_o = mem_wdata_q;
-  assign lsu2bus_rsp_ready_o = rst_ni && (mem_state_q == MEM_WAIT);
-  // 将目标字节移到最低8位；LH/LHU使用移位后的最低16位。
-  // 这里只是组合连线，不保存数据、不增加时钟周期。
-  wire [31:0] mem_shifted_c = mem_rdata_q >> {mem_addr_q[1:0], 3'b000};
+  wire        irq_take;
+  wire        irq_boundary;
+  wire        mem_is_store_c;
+  wire        mem_is_load_c;
+  wire        mem_is_op_c;
+  wire [31:0] mem_addr_c;
+  reg  [2:0]  mem_size_c;
+  reg  [31:0] mem_wdata_c;
+  wire        mem_bad_align_c;
+  wire        mem_start;
+  wire        ram_hit;
+  wire        fast_first;
+  wire        fast_store;
+  wire        req_fire;
+  wire        rsp_fire;
+  wire        store_done;
+  wire        load_done;
+  wire [31:0] load_word;
+  wire [31:0] mem_shifted_c;
+
+  // B. 中断仅抢占尚未发起的指令。ID/EX、访存状态与除法标志均按上升沿更新。
+  assign irq_boundary = irq_eligible_ex_i && (mem_state_q == MEM_IDLE) &&
+                        !div_active_q && !div_wait_reg;
+  assign irq_take     = rst_ni && irq_boundary;
+
+  // C. 译码与地址。仅在宽度、对齐与高 17 位全部检查后才能走快速路径。
+  assign mem_is_store_c = (op_ex_i == `CPU_OP_SB) || (op_ex_i == `CPU_OP_SH) ||
+                          (op_ex_i == `CPU_OP_SW);
+  assign mem_is_load_c  = (op_ex_i == `CPU_OP_LB)  || (op_ex_i == `CPU_OP_LBU) ||
+                          (op_ex_i == `CPU_OP_LH)  || (op_ex_i == `CPU_OP_LHU) ||
+                          (op_ex_i == `CPU_OP_LW);
+  assign mem_is_op_c    = mem_is_load_c || mem_is_store_c;
+  assign mem_addr_c     = rs1_data_ex_i + imm_ex_i;
+  assign ram_hit        = (mem_addr_c[31:15] == 17'h02000);
+
+  always @(*) begin
+    case (op_ex_i)
+      `CPU_OP_SB, `CPU_OP_LB, `CPU_OP_LBU: mem_size_c = 3'd0;
+      `CPU_OP_SH, `CPU_OP_LH, `CPU_OP_LHU: mem_size_c = 3'd1;
+      default:                             mem_size_c = 3'd2;
+    endcase
+  end
+
+  assign mem_bad_align_c = ((mem_size_c == 3'd1) && mem_addr_c[0]) ||
+                           ((mem_size_c == 3'd2) && (mem_addr_c[1:0] != 2'd0));
+
+  // D. Store 只摆位一次。拼接三个 0 将字节偏移换算成移位位数。
+  always @(*) begin
+    case (mem_size_c)
+      3'd0:    mem_wdata_c = {24'd0, rs2_data_ex_i[7:0]} << {mem_addr_c[1:0], 3'b000};
+      3'd1:    mem_wdata_c = {16'd0, rs2_data_ex_i[15:0]} << {mem_addr_c[1:0], 3'b000};
+      default: mem_wdata_c = rs2_data_ex_i;
+    endcase
+  end
+
+  // E. fast_o 是已到 EX 执行沿的本地访问许可。只用同步来源驱动阵列。
+  // CPU 侧握手另受 rst_ni 约束。fabric 在自己的同步复位边界停止物理操作。
+  assign mem_start = (mem_state_q == MEM_IDLE) && valid_ex_i && mem_is_op_c &&
+                     !fault_ex_i && !illegal_ex_i && !mem_bad_align_c && !irq_boundary;
+
+  assign fast_first     = mem_start && ram_hit;
+  assign lsu2bus_fast_o = fast_first || (mem_state_q == RAM_HOLD);
+
+  // F. 首拍使用 ID/EX 的组合结果，阻塞重试与慢请求一律使用保存的字段。
+  assign lsu2bus_req_valid_o = rst_ni && (lsu2bus_fast_o || (mem_state_q == MEM_REQ));
+  assign lsu2bus_req_write_o = fast_first ? mem_is_store_c : mem_write_q;
+  assign lsu2bus_req_addr_o  = fast_first ? mem_addr_c     : mem_addr_q;
+  assign lsu2bus_req_size_o  = fast_first ? mem_size_c     : mem_size_q;
+  assign lsu2bus_req_wdata_o = fast_first ? mem_wdata_c    : mem_wdata_q;
+
+  // G. RAM 写握手同时返回成功。RAM 读在下一沿消费，慢路仍等真实响应。
+  assign fast_store          = lsu2bus_fast_o && lsu2bus_req_write_o;
+  assign lsu2bus_rsp_ready_o = rst_ni && (fast_store || (mem_state_q == RAM_LOAD) ||
+                                         (mem_state_q == MEM_WAIT));
+  assign req_fire            = lsu2bus_req_valid_o && bus2lsu_req_ready_i;
+  assign rsp_fire            = lsu2bus_rsp_ready_o && bus2lsu_rsp_valid_i;
+  assign store_done          = fast_store && req_fire && rsp_fire;
+  assign load_done           = (mem_state_q == RAM_LOAD) && rsp_fire;
+
+  // H. 两条路径共用扩展器。RAM_LOAD 直接使用同步读输出，慢读用 MEM_WAIT 保存的字。
+  assign load_word     = (mem_state_q == RAM_LOAD) ? bus2lsu_rsp_data_i : mem_rdata_q;
+  assign mem_shifted_c = load_word >> {mem_addr_q[1:0], 3'b000};
 
 
   //有符号乘法或者无符号乘法
@@ -233,26 +286,29 @@ module ex (
     trap_pc_ex_o        = 32'h0;
     trap_return_ex_o    = 1'b0;
 
-        if (mem_state_q != MEM_IDLE) begin
-      stall_ex_o = (mem_state_q != MEM_DONE);
-      if (mem_state_q == MEM_DONE) begin
-        if (mem_err_q) begin
-          trap_enter_ex_o = 1'b1;
-          trap_cause_ex_o = mem_write_q ? 32'd7 : 32'd5;
-          trap_pc_ex_o = mem_pc_q;
-          redirect_ex_o = 1'b1;
+    // 多周期完成先于新中断。快速 Load 的结果在返回沿直接旁路给 ID。
+    if (mem_state_q != MEM_IDLE) begin
+      stall_ex_o = !store_done && !load_done && (mem_state_q != MEM_DONE);
+
+      if (load_done || (mem_state_q == MEM_DONE)) begin
+        if ((load_done && bus2lsu_rsp_err_i) ||
+            ((mem_state_q == MEM_DONE) && mem_err_q)) begin
+          trap_enter_ex_o    = 1'b1;
+          trap_cause_ex_o    = mem_write_q ? 32'd7 : 32'd5;
+          trap_pc_ex_o       = mem_pc_q;
+          redirect_ex_o      = 1'b1;
           redirect_addr_ex_o = mtvec_ex_i;
-          flush_ex_o = 1'b1;
+          flush_ex_o         = 1'b1;
         end else if (!mem_write_q) begin
-          we_ex_o = 1'b1;
+          we_ex_o    = 1'b1;
           waddr_ex_o = mem_rd_q;
-          // 只在成功load的完成拍写回；符号扩展重复符号位，零扩展补0。
+
           case (mem_op_q)
-            `CPU_OP_LB:  wdata_ex_o = {{24{mem_shifted_c[7]}}, mem_shifted_c[7:0]}; // 有符号字节
-            `CPU_OP_LBU: wdata_ex_o = {24'd0, mem_shifted_c[7:0]}; // 无符号字节
-            `CPU_OP_LH:  wdata_ex_o = {{16{mem_shifted_c[15]}}, mem_shifted_c[15:0]}; // 有符号半字
-            `CPU_OP_LHU: wdata_ex_o = {16'd0, mem_shifted_c[15:0]}; // 无符号半字
-            default:    wdata_ex_o = mem_rdata_q; // LW返回完整32位数据
+            `CPU_OP_LB:  wdata_ex_o = {{24{mem_shifted_c[7]}}, mem_shifted_c[7:0]};
+            `CPU_OP_LBU: wdata_ex_o = {24'd0, mem_shifted_c[7:0]};
+            `CPU_OP_LH:  wdata_ex_o = {{16{mem_shifted_c[15]}}, mem_shifted_c[15:0]};
+            `CPU_OP_LHU: wdata_ex_o = {16'd0, mem_shifted_c[15:0]};
+            default:     wdata_ex_o = load_word;
           endcase
         end
       end
@@ -581,16 +637,17 @@ module ex (
 
       `CPU_OP_SW, `CPU_OP_SB, `CPU_OP_SH,
       `CPU_OP_LW, `CPU_OP_LB, `CPU_OP_LBU, `CPU_OP_LH, `CPU_OP_LHU: begin
-        stall_ex_o = 1'b1;
-        if (mem_bad_align_c) begin
-          stall_ex_o = 1'b0;
-          trap_enter_ex_o = 1'b1;
-          trap_cause_ex_o = mem_is_store_c ? 32'd6 : 32'd4;
-          trap_pc_ex_o = pc_ex_i;
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = mtvec_ex_i;
-          flush_ex_o = 1'b1;
-        end
+        // 未对齐在 EX 当拍陷入。合法 Store 必须收到同拍确认才能释放。
+      if (mem_bad_align_c) begin
+        trap_enter_ex_o    = 1'b1;
+        trap_cause_ex_o    = mem_is_store_c ? 32'd6 : 32'd4;
+        trap_pc_ex_o       = pc_ex_i;
+        redirect_ex_o      = 1'b1;
+        redirect_addr_ex_o = mtvec_ex_i;
+        flush_ex_o         = 1'b1;
+      end else begin
+        stall_ex_o = !store_done;
+      end
       end
 
       `CPU_OP_MUL: begin
@@ -823,46 +880,98 @@ end
     end
   end
 
-    always @(posedge clk_i) begin
+  // I. 状态转移。首次遇到背压转入 RAM_HOLD，直到接收前都不能被 IRQ 打断。
+  always @(*) begin
+    mem_state_d = mem_state_q;
+
+    case (mem_state_q)
+      MEM_IDLE, RAM_HOLD: begin
+        if (lsu2bus_fast_o) begin
+          if (!req_fire) begin
+            mem_state_d = RAM_HOLD;
+          end else if (lsu2bus_req_write_o) begin
+            mem_state_d = MEM_IDLE;
+          end else begin
+            mem_state_d = RAM_LOAD;
+          end
+        end else if (mem_start) begin
+          mem_state_d = MEM_REQ;
+        end
+      end
+
+      RAM_LOAD: begin
+        if (rsp_fire) begin
+          mem_state_d = MEM_IDLE;
+        end
+      end
+
+      MEM_REQ: begin
+        if (req_fire) begin
+          mem_state_d = MEM_WAIT;
+        end
+      end
+
+      MEM_WAIT: begin
+        if (rsp_fire) begin
+          mem_state_d = MEM_DONE;
+        end
+      end
+
+      MEM_DONE: begin
+        mem_state_d = MEM_IDLE;
+      end
+
+      default: begin
+        mem_state_d = MEM_IDLE;
+      end
+    endcase
+  end
+
+  // J. 状态寄存器。复位只清事务，不清阵列。
+  always @(posedge clk_i) begin
     if (!rst_ni) begin
       mem_state_q <= MEM_IDLE;
-      mem_op_q <= `CPU_OP_NONE;
-      mem_rd_q <= 5'd0;
-      mem_pc_q <= 32'd0;
-      mem_addr_q <= 32'd0;
-      mem_write_q <= 1'b0;
-      mem_size_q <= 3'd0;
-      mem_wdata_q <= 32'd0;
-      mem_rdata_q <= 32'd0;
-      mem_err_q <= 1'b0;
     end else begin
-      case (mem_state_q)
-        MEM_IDLE: begin // 空闲：检查指令并保存一次访存的全部字段
-          if (valid_ex_i && !irq_take && !fault_ex_i && !illegal_ex_i && mem_is_op_c && !mem_bad_align_c) begin
-            mem_op_q <= op_ex_i;
-            mem_rd_q <= rd_addr_ex_i;
-            mem_pc_q <= pc_ex_i;
-            mem_addr_q <= mem_addr_c;
-            mem_write_q <= mem_is_store_c;
-            mem_size_q <= mem_size_c;
-            mem_wdata_q <= mem_wdata_c;
-            mem_err_q <= 1'b0;
-            mem_state_q <= MEM_REQ;
-          end
-        end
-        MEM_REQ: begin // 请求：等待总线接收，字段保持不变
-          if (lsu2bus_req_valid_o && bus2lsu_req_ready_i) mem_state_q <= MEM_WAIT;
-        end
-        MEM_WAIT: begin // 响应：停止发请求，等待并保存结果
-          if (bus2lsu_rsp_valid_i && lsu2bus_rsp_ready_o) begin
-            mem_rdata_q <= bus2lsu_rsp_data_i;
-            mem_err_q <= bus2lsu_rsp_err_i;
-            mem_state_q <= MEM_DONE;
-          end
-        end
-        MEM_DONE: mem_state_q <= MEM_IDLE; // 完成：只用已保存结果写回或报错，然后释放指令
-        default: mem_state_q <= MEM_IDLE;
-      endcase
+      mem_state_q <= mem_state_d;
+    end
+  end
+
+  // K. 起始沿保存地址、控制、目的寄存器和异常 PC。等待期间保持不变。
+  always @(posedge clk_i) begin
+    if (!rst_ni) begin
+      mem_op_q    <= `CPU_OP_NONE;
+      mem_rd_q    <= 5'd0;
+      mem_pc_q    <= 32'd0;
+      mem_addr_q  <= 32'd0;
+      mem_write_q <= 1'b0;
+      mem_size_q  <= 3'd0;
+    end else if (mem_start) begin
+      mem_op_q    <= op_ex_i;
+      mem_rd_q    <= rd_addr_ex_i;
+      mem_pc_q    <= pc_ex_i;
+      mem_addr_q  <= mem_addr_c;
+      mem_write_q <= mem_is_store_c;
+      mem_size_q  <= mem_size_c;
+    end
+  end
+
+  // L. 慢写或首次请求受阻时，从下一拍起由此寄存器保持写值。
+  always @(posedge clk_i) begin
+    if (!rst_ni) begin
+      mem_wdata_q <= 32'd0;
+    end else if (mem_start && mem_is_store_c) begin
+      mem_wdata_q <= mem_wdata_c;
+    end
+  end
+
+  // M. 只有慢路需要将返回再保存一拍。每次 MEM_DONE 都有配对的 MEM_WAIT。
+  always @(posedge clk_i) begin
+    if (!rst_ni) begin
+      mem_rdata_q <= 32'd0;
+      mem_err_q   <= 1'b0;
+    end else if ((mem_state_q == MEM_WAIT) && rsp_fire) begin
+      mem_rdata_q <= bus2lsu_rsp_data_i;
+      mem_err_q   <= bus2lsu_rsp_err_i;
     end
   end
 

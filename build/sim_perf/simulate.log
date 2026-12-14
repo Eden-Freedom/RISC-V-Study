@@ -1,5 +1,5 @@
 # vsim -c work.tb_coremark_perf -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 23:11:28 on Dec 12,2026
+# Start time: 23:57:00 on Dec 12,2026
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
@@ -21,7 +21,7 @@
 #  run -all
 # UART 2K performance run parameters for coremark.
 # UART CoreMark Size    : 666
-# UART Total ticks      : 38284
+# UART Total ticks      : 24093
 # UART Total time (secs): 0
 # UART ERROR! Must execute for at least 10 secs for a valid result!
 # UART Iterations       : 3
@@ -34,19 +34,19 @@
 # UART [0]crcstate      : 0x8e3a
 # UART [0]crcfinal      : 0x2e87
 # UART Errors detected
-# P0 cycles=1914232 retired=843275 ticks=38284 delta=32
-# P0 load_wait=718451 store_wait=170728 div_wait=0
+# P0 cycles=1204671 retired=843275 ticks=24093 delta=21
+# P0 load_wait=179618 store_wait=0 div_wait=0
 # P0 recovery=181778 if_empty=0 other=0
 # P0 other_ex=0 other_id=0 other_fetch=0
 # P0 loads=179612 stores=42682 load_use=50068
 # P0 branches=159216 taken=74424 redirects=90889
-# P0 requests=1016224 responses=1016224 blocked=885939
-# P0 CPI=2.269997 estimate=1.567208
+# P0 requests=1016224 responses=1016224 blocked=178881
+# P0 CPI=1.428562 estimate=2.490306
 # PASS: P0 SHORT PROFILE ONLY
 # ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv(388)
-#    Time: 95122890 ns  Iteration: 1  Instance: /tb_coremark_perf
+#    Time: 80717630 ns  Iteration: 1  Instance: /tb_coremark_perf
 # Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 388
 # Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 388
 #  quit -f
-# End time: 23:11:37 on Dec 12,2026, Elapsed time: 0:00:09
+# End time: 23:57:10 on Dec 12,2026, Elapsed time: 0:00:10
 # Errors: 0, Warnings: 0

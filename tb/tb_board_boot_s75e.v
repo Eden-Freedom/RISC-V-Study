@@ -724,8 +724,13 @@ module board_boot_case_s75e #(
             end
             if (mode_boot && dut.soc_top_inst.fabric.u_rom.memory_read_enable) boot_rom_reads = boot_rom_reads+1;
             if (dut.soc_top_inst.fabric.u_ram.mem_write) begin
-                if (!cpu_rst_n || mode_boot || dut.soc_top_inst.fabric.u_ram.word_addr_q != 0 || dut.soc_top_inst.fabric.u_ram.wdata_q !== 7)
-                    $fatal(1,"RAM signature write");
+                // 只检查阵列端口实际采样的地址、数据和字节使能。
+                if (!cpu_rst_n || mode_boot ||
+                    dut.soc_top_inst.fabric.u_ram.mem_word_addr !== 13'd0 ||
+                    dut.soc_top_inst.fabric.u_ram.mem_wdata !== 32'd7 ||
+                    dut.soc_top_inst.fabric.u_ram.mem_strobe !== 4'hf) begin
+                    $fatal(1, "RAM signature write");
+                end
                 ram_writes = ram_writes+1;
             end
             if (bridge2apb_psel && bridge2apb_penable && apb2bridge_pready) begin

@@ -34,7 +34,7 @@ module cpu_core(
     input wire [31:0] bus2if_rsp_data_i,
     input wire bus2if_rsp_err_i,
     output wire if2bus_rsp_ready_o,
-
+    output wire lsu2bus_fast_o,      // 透传 EX 的同步本地执行许可
     output wire lsu2bus_req_valid_o, // CPU访存单元送往总线：请求有效，须保持到请求被接收
     output wire lsu2bus_req_write_o, // CPU访存单元送往总线：请求方向，1写入、0读取
     output wire [31:0] lsu2bus_req_addr_o, // CPU访存单元送往总线：请求的完整字节地址
@@ -275,7 +275,7 @@ ex ex_inst (
       .redirect_addr_ex_o(redirect_addr_ex),
 
       .flush_ex_o(flush_ex),
-
+      .lsu2bus_fast_o(lsu2bus_fast_o),
       .lsu2bus_req_valid_o(lsu2bus_req_valid_o),
       .lsu2bus_req_write_o(lsu2bus_req_write_o),
       .lsu2bus_req_addr_o(lsu2bus_req_addr_o),

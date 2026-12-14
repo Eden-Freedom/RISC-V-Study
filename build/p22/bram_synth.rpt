@@ -1,0 +1,36 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (win64) Build 5239630 Fri Nov 08 22:35:27 MST 2024
+| Date         : Sat Dec 12 23:59:48 2026
+| Host         : Eden running 64-bit major release  (build 9200)
+| Command      : report_drc -checks REQP-1839 -file D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/build/p22/bram_synth.rpt
+| Design       : board_top
+| Device       : xc7a35tfgg484-2
+| Speed File   : -2
+| Design State : ignored
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Report DRC
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: board_top
+          Floorplan: design_1
+      Design limits: <entire design considered>
+
+            Checks: REQP-1839
+             Max checks: <unlimited>
+             Checks found: 0
++------+----------+-------------+--------+
+| Rule | Severity | Description | Checks |
++------+----------+-------------+--------+
++------+----------+-------------+--------+
+
+2. REPORT DETAILS
+-----------------
+

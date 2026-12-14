@@ -43,8 +43,24 @@ module soc_top #(
     wire irq_uart;
     wire irq_external;
 
-    // 两个外部类来源进MEIP；TIMER独立进MTIP，不与其混合。
-    assign irq_external = irq_external_i || irq_uart;
+    // 片内外设 IRQ 来自带异步复位的寄存器。先在本时钟域采样，再参与 EX 写许可。
+    // 外部输入按顶层合同已同步，保留当前拍中断优先级。
+    reg timer_irq_q;
+    reg uart_irq_q;
+
+    always @(posedge clk_i) begin
+        if (!cpu_rst_n) begin
+            timer_irq_q <= 1'b0;
+            uart_irq_q  <= 1'b0;
+        end else begin
+            timer_irq_q <= irq_timer;
+            uart_irq_q  <= irq_uart;
+        end
+    end
+
+    assign irq_external = irq_external_i || uart_irq_q;
+
+    wire lsu2bus_fast;
 
     // 1. IF 直连 ROM。fabric 内部分流 LSU，合法 RAM 直连，其他请求和 BOOT 走 AHB。
     wire if2bus_req_valid, bus2if_req_ready, bus2if_rsp_valid, bus2if_rsp_err, if2bus_rsp_ready;
@@ -74,7 +90,7 @@ module soc_top #(
         .clk_i                          (clk_i),
         .rst_ni                         (cpu_rst_n),
         .irq_external_i                 (irq_external),
-        .irq_timer_i                    (irq_timer),
+        .irq_timer_i                    (timer_irq_q),
         .if2bus_req_valid_o             (if2bus_req_valid),
         .if2bus_req_addr_o              (if2bus_req_addr),
         .bus2if_req_ready_i             (bus2if_req_ready),
@@ -82,6 +98,7 @@ module soc_top #(
         .bus2if_rsp_data_i              (bus2if_rsp_data),
         .bus2if_rsp_err_i               (bus2if_rsp_err),
         .if2bus_rsp_ready_o             (if2bus_rsp_ready),
+        .lsu2bus_fast_o                 (lsu2bus_fast),
         .lsu2bus_req_valid_o            (lsu2bus_req_valid),
         .lsu2bus_req_write_o            (lsu2bus_req_write),
         .lsu2bus_req_addr_o             (lsu2bus_req_addr),
@@ -106,6 +123,7 @@ module soc_top #(
         .bus2if_rsp_data_o              (bus2if_rsp_data),
         .bus2if_rsp_err_o               (bus2if_rsp_err),
         .if2bus_rsp_ready_i             (if2bus_rsp_ready),
+        .lsu2bus_fast_i                 (lsu2bus_fast),
         .lsu2bus_req_valid_i            (lsu2bus_req_valid),
         .lsu2bus_req_write_i            (lsu2bus_req_write),
         .lsu2bus_req_addr_i             (lsu2bus_req_addr),

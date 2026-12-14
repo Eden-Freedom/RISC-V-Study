@@ -5,7 +5,7 @@
 module ahb_ram_slave (
     input  wire        clk_i,
     input  wire        rst_ni,                // 同步低有效，仅清事务
-
+    input  wire        fast_valid_i,          // 已通过地址、RUN、在途检查的 EX 执行许可
     input  wire        local_req_valid_i,     // 高有效，已通过完整地址检查
     output wire        local_req_ready_o,     // 高有效，空闲且无 AHB 地址
     input  wire [31:0] local_req_addr_i,      // 字节地址，低两位用于选通
@@ -46,6 +46,7 @@ module ahb_ram_slave (
 
     wire        addr_fire;
     wire        bad_addr;
+    wire        fast_fire;
     wire        local_fire;
     wire        local_done;
     wire        mem_read;
@@ -76,6 +77,7 @@ module ahb_ram_slave (
                       ((mst2ahb_hsize_i == 3'd2) && (mst2ahb_haddr_i[1:0] != 2'b00));
 
     assign local_req_ready_o = rst_ni && (state_q == IDLE) && !addr_fire;
+    assign fast_fire         = fast_valid_i && local_req_ready_o;
     assign local_fire        = local_req_valid_i && local_req_ready_o;
     assign local_done        = local_rsp_valid_o && local_rsp_ready_i;
 
@@ -90,6 +92,13 @@ module ahb_ram_slave (
                         state_d = ERR1;
                     end else begin
                         state_d = PREP;
+                    end
+                end else if (fast_fire) begin
+                    // 写在本沿完成并保持空闲，读在下一拍返回整字。
+                    if (local_req_write_i) begin
+                        state_d = IDLE;
+                    end else begin
+                        state_d = LOCAL_RESP;
                     end
                 end else if (local_fire) begin
                     state_d = LOCAL_ACCESS;
@@ -139,6 +148,10 @@ module ahb_ram_slave (
             word_addr_q <= 13'd0;
             write_q     <= 1'b0;
             strobe_q    <= 4'd0;
+
+        end else if (fast_fire) begin
+            // 快读沿之后 LOCAL_RESP 直接选读输出，不能沿用上一笔写方向。
+            write_q <= local_req_write_i;
         end else if (local_fire) begin
             word_addr_q <= local_req_addr_i[14:2];
             write_q     <= local_req_write_i;
@@ -170,22 +183,35 @@ module ahb_ram_slave (
     assign ram2ahb_hrdata_o    = (rst_ni && (state_q == DONE) && !write_q) ?
                                  mem_rdata : 32'd0;
 
-    // I. 唯一物理端口。本地在 N+1 读或写，N+2 最早消费。
-    // AHB 仍在 PREP 读，在 DONE 且全局 HREADY 有效时写。
-    assign mem_read  = rst_ni && !write_q &&
-                       ((state_q == LOCAL_ACCESS) || (state_q == PREP));
+    // I. 物理端口译码。快路径在 N 沿执行，普通本地请求仍在 N+1 沿执行。
+    // AHB 保留 PREP 读与 DONE 写。三个入口共享唯一一组地址、数据、字节使能。
+    wire        saved_read;
+    wire        saved_write;
+    wire [12:0] mem_word_addr;
+    wire [31:0] mem_wdata;
+    wire [3:0]  mem_strobe;
 
-    assign mem_write = rst_ni && write_q &&
-                       ((state_q == LOCAL_ACCESS) ||
-                        ((state_q == DONE) && ahb2slv_hready_i));
+    assign saved_read  = rst_ni && !write_q &&
+                         ((state_q == LOCAL_ACCESS) || (state_q == PREP));
+    assign saved_write = rst_ni && write_q &&
+                         ((state_q == LOCAL_ACCESS) ||
+                          ((state_q == DONE) && ahb2slv_hready_i));
 
+    assign mem_read      = saved_read  || (fast_fire && !local_req_write_i);
+    assign mem_write     = saved_write || (fast_fire && local_req_write_i);
+    assign mem_word_addr = fast_fire ? local_req_addr_i[14:2] : word_addr_q;
+    assign mem_wdata     = fast_fire ? local_req_wdata_i : wdata_q;
+    assign mem_strobe    = fast_fire ? byte_mask(local_req_size_i, local_req_addr_i[1:0]) :
+                                       strobe_q;
+
+    // J. 保持阵列层级，不在读输出后增加寄存器。
     data_ram u_ram (
         .clk_i       (clk_i),
         .en_ram_i    (mem_read || mem_write),
         .we_ram_i    (mem_write),
-        .addr_ram_i  (word_addr_q),
-        .wdata_ram_i (wdata_q),
-        .wstrb_ram_i (strobe_q),
+        .addr_ram_i  (mem_word_addr),
+        .wdata_ram_i (mem_wdata),
+        .wstrb_ram_i (mem_strobe),
         .rdata_ram_o (mem_rdata)
     );
 
