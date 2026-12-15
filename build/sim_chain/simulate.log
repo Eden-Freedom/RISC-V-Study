@@ -1,6 +1,6 @@
 # vsim -c work.tb_chain_p42 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 12:11:38 on Dec 15,2026
-# ** Note: (vsim-3812) Design is being optimized...
+# Start time: 15:35:40 on Dec 15,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -36,5 +36,5 @@
 # Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_chain_p42.v line 395
 # Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_chain_p42.v line 395
 #  quit -f
-# End time: 12:11:40 on Dec 15,2026, Elapsed time: 0:00:02
+# End time: 15:35:41 on Dec 15,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0

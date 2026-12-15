@@ -1,4 +1,4 @@
-﻿param([ValidateSet('hold','boot','perf','ifrom','pipe','ram','lsu','branch','bht','early','chain')][string]$Test='hold')
+﻿param([ValidateSet('hold','boot','perf','ifrom','pipe','ram','lsu','branch','bht','early','chain','isa','muldiv','trap')][string]$Test='hold')
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if ($Test -eq 'perf') {
@@ -81,6 +81,9 @@ switch ($Test) {
     'bht'    { $top = 'tb_bht_p32' }
     'early'  { $top = 'tb_early_p4' }
     'chain'  { $top = 'tb_chain_p42' }
+    'isa'    { $top = 'tb_isa_v2' }
+    'muldiv' { $top = 'tb_muldiv_v2' }
+    'trap'   { $top = 'tb_trap_v2' }
 }
 $sources=@(Get-Content (Join-Path $PSScriptRoot 'rtl.f') | ForEach-Object {Join-Path $root $_})
 $sources+=Join-Path $root ('tb/'+$top+'.v')
@@ -119,6 +122,15 @@ try {
         }
         'early' {
             $marker = 'PASS: P4 early'
+        }
+        'isa' {
+            $marker = 'PASS: V2 isa retired=50 div_req=0 div_rsp=0'
+        }
+        'muldiv' {
+            $marker = 'PASS: V2 muldiv retired=336 div_req=82 div_rsp=82'
+        }
+        'trap' {
+            $marker = 'PASS: V2 trap illegal=4 irq=3 div=3 mret=7 stores=3'
         }
         'chain' {
             $marker = 'PASS: P42 chain'

@@ -1,6 +1,6 @@
 # vsim -c work.tb_branch_p31 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 12:12:06 on Dec 15,2026
-# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Start time: 15:36:05 on Dec 15,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -48,5 +48,5 @@
 # Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_branch_p31.v line 401
 # Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_branch_p31.v line 401
 #  quit -f
-# End time: 12:12:08 on Dec 15,2026, Elapsed time: 0:00:02
+# End time: 15:36:06 on Dec 15,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0

@@ -1,6 +1,6 @@
 # vsim -c work.tb_coremark_perf -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 12:11:49 on Dec 15,2026
-# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# Start time: 15:35:49 on Dec 15,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -55,5 +55,5 @@
 # Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 647
 # Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 647
 #  quit -f
-# End time: 12:12:01 on Dec 15,2026, Elapsed time: 0:00:12
+# End time: 15:36:00 on Dec 15,2026, Elapsed time: 0:00:11
 # Errors: 0, Warnings: 0

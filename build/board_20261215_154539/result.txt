@@ -1,0 +1,3 @@
+CRC and timing OK. performance=62514714 validation=62551201
+CoreMark/MHz = 3.199247
+PASS: V2 board logs

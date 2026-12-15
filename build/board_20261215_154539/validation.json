@@ -1,0 +1,11 @@
+{
+  "port": "COM7",
+  "image_bytes": 31976,
+  "image_crc": "5546A162",
+  "verified": true,
+  "run_ack": true,
+  "expected_text": "Correct operation validated.",
+  "occurrences": 1,
+  "passed": true,
+  "application_text": "2K validation run parameters for coremark.\nCoreMark Size    : 666\nTotal ticks      : 62551201\nTotal time (secs): 62\nIterations/Sec   : 161\nIterations       : 10000\nCompiler version : GCC8.3.0\nCompiler flags   : -O2 -fno-common -funroll-loops -finline-functions --param max-inline-insns-auto=20 -falign-functions=4 -falign-jumps=4 -falign-loops=4\nMemory location  : STATIC\nseedcrc          : 0x18f2\n[0]crclist       : 0xe3c1\n[0]crcmatrix     : 0x0747\n[0]crcstate      : 0x8d84\n[0]crcfinal      : 0xd1af\nCorrect operation validated. See readme.txt for run and reporting rules.\n"
+}

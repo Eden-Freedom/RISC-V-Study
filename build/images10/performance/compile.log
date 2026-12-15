@@ -1,0 +1,60 @@
+In file included from sw/coremark/coremark.h:38,
+                 from sw/coremark/core_main.c:22:
+sw/coremark/core_portme.h: In function 'portable_fini':
+sw/coremark/core_portme.h:53:42: warning: unused parameter 'p' [-Wunused-parameter]
+ static void portable_fini(core_portable *p) {}
+                           ~~~~~~~~~~~~~~~^
+In file included from sw/coremark/coremark.h:38,
+                 from sw/coremark/core_list_join.c:20:
+sw/coremark/core_portme.h: In function 'portable_fini':
+sw/coremark/core_portme.h:53:42: warning: unused parameter 'p' [-Wunused-parameter]
+ static void portable_fini(core_portable *p) {}
+                           ~~~~~~~~~~~~~~~^
+At top level:
+sw/coremark/core_portme.h:53:13: warning: 'portable_fini' defined but not used [-Wunused-function]
+ static void portable_fini(core_portable *p) {}
+             ^~~~~~~~~~~~~
+sw/coremark/core_list_join.c: In function 'core_bench_list':
+sw/coremark/core_list_join.c:139:12: warning: 'info.data16' may be used uninitialized in this function [-Wmaybe-uninitialized]
+  list_data info;
+            ^~~~
+In file included from sw/coremark/coremark.h:38,
+                 from sw/coremark/core_matrix.c:19:
+sw/coremark/core_portme.h: In function 'portable_fini':
+sw/coremark/core_portme.h:53:42: warning: unused parameter 'p' [-Wunused-parameter]
+ static void portable_fini(core_portable *p) {}
+                           ~~~~~~~~~~~~~~~^
+At top level:
+sw/coremark/core_portme.h:53:13: warning: 'portable_fini' defined but not used [-Wunused-function]
+ static void portable_fini(core_portable *p) {}
+             ^~~~~~~~~~~~~
+In file included from sw/coremark/coremark.h:38,
+                 from sw/coremark/core_state.c:19:
+sw/coremark/core_portme.h: In function 'portable_fini':
+sw/coremark/core_portme.h:53:42: warning: unused parameter 'p' [-Wunused-parameter]
+ static void portable_fini(core_portable *p) {}
+                           ~~~~~~~~~~~~~~~^
+At top level:
+sw/coremark/core_portme.h:53:13: warning: 'portable_fini' defined but not used [-Wunused-function]
+ static void portable_fini(core_portable *p) {}
+             ^~~~~~~~~~~~~
+In file included from sw/coremark/coremark.h:38,
+                 from sw/coremark/core_util.c:19:
+sw/coremark/core_portme.h: In function 'portable_fini':
+sw/coremark/core_portme.h:53:42: warning: unused parameter 'p' [-Wunused-parameter]
+ static void portable_fini(core_portable *p) {}
+                           ~~~~~~~~~~~~~~~^
+At top level:
+sw/coremark/core_portme.h:53:13: warning: 'portable_fini' defined but not used [-Wunused-function]
+ static void portable_fini(core_portable *p) {}
+             ^~~~~~~~~~~~~
+In file included from sw/coremark/coremark.h:38,
+                 from sw/coremark/core_portme.c:3:
+sw/coremark/core_portme.h: In function 'portable_fini':
+sw/coremark/core_portme.h:53:42: warning: unused parameter 'p' [-Wunused-parameter]
+ static void portable_fini(core_portable *p) {}
+                           ~~~~~~~~~~~~~~~^
+At top level:
+sw/coremark/core_portme.h:53:13: warning: 'portable_fini' defined but not used [-Wunused-function]
+ static void portable_fini(core_portable *p) {}
+             ^~~~~~~~~~~~~

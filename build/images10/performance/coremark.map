@@ -1,0 +1,231 @@
+Archive member included to satisfy reference by file (symbol)
+
+/mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+                              /tmp/ccgLQ4JU.o (__udivdi3)
+/mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+                              /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o) (__clz_tab)
+
+Discarded input sections
+
+ .comment       0x0000000000000000       0x29 /tmp/ccy5zAG9.o
+ .comment       0x0000000000000000       0x29 /tmp/ccUWy50q.o
+ .comment       0x0000000000000000       0x29 /tmp/ccY2dDZw.o
+ .comment       0x0000000000000000       0x29 /tmp/ccmsVm7y.o
+ .comment       0x0000000000000000       0x29 /tmp/ccoO4O3D.o
+ .comment       0x0000000000000000       0x29 /tmp/ccgLQ4JU.o
+ .comment       0x0000000000000000       0x29 /tmp/ccPtVpqY.o
+ .comment       0x0000000000000000       0x29 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .eh_frame      0x0000000000000000       0x28 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .comment       0x0000000000000000       0x29 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+ROM              0x0000000000000000 0x0000000000010000 xr
+RAM              0x0000000010000000 0x0000000000008000 rw
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+LOAD /tmp/cclD3I7i.o
+LOAD /tmp/ccy5zAG9.o
+LOAD /tmp/ccUWy50q.o
+LOAD /tmp/ccY2dDZw.o
+LOAD /tmp/ccmsVm7y.o
+LOAD /tmp/ccoO4O3D.o
+LOAD /tmp/ccgLQ4JU.o
+LOAD /tmp/ccPtVpqY.o
+LOAD /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a
+
+.text           0x0000000000000000     0x75ac
+ *(.init)
+ .init          0x0000000000000000       0x80 /tmp/cclD3I7i.o
+                0x0000000000000000                _start
+                0x000000000000007c                trap_entry
+ *(.text .text.*)
+ .text          0x0000000000000080        0x0 /tmp/cclD3I7i.o
+ .text          0x0000000000000080      0x2b0 /tmp/ccy5zAG9.o
+                0x0000000000000080                iterate
+ .text.startup  0x0000000000000330      0x698 /tmp/ccy5zAG9.o
+                0x0000000000000330                main
+ .text          0x00000000000009c8     0x14dc /tmp/ccUWy50q.o
+                0x00000000000009c8                calc_func
+                0x0000000000000ae4                cmp_complex
+                0x0000000000000ce8                cmp_idx
+                0x0000000000000d44                copy_info
+                0x0000000000000d58                core_bench_list
+                0x00000000000015c4                core_list_init
+                0x0000000000001b38                core_list_insert_new
+                0x0000000000001b98                core_list_remove
+                0x0000000000001bc4                core_list_undo_remove
+                0x0000000000001be4                core_list_find
+                0x0000000000001c54                core_list_reverse
+                0x0000000000001c78                core_list_mergesort
+ .text          0x0000000000001ea4     0x264c /tmp/ccY2dDZw.o
+                0x0000000000001ea4                core_init_matrix
+                0x000000000000220c                matrix_sum
+                0x000000000000269c                matrix_mul_const
+                0x000000000000284c                matrix_add_const
+                0x0000000000002aa0                matrix_mul_vect
+                0x0000000000002ca4                matrix_mul_matrix
+                0x0000000000002f14                matrix_mul_matrix_bitextract
+                0x000000000000310c                matrix_test
+                0x00000000000044ac                core_bench_matrix
+ .text          0x00000000000044f0      0x714 /tmp/ccmsVm7y.o
+                0x00000000000044f0                core_init_state
+                0x00000000000046e4                core_state_transition
+                0x0000000000004a14                core_bench_state
+ .text          0x0000000000004c04      0xbc0 /tmp/ccoO4O3D.o
+                0x0000000000004c04                get_seed_32
+                0x0000000000004c68                crcu8
+                0x0000000000004da4                crcu16
+                0x0000000000005024                crcu32
+                0x0000000000005534                crc16
+                0x00000000000057bc                check_data_types
+ .text          0x00000000000057c4       0xec /tmp/ccgLQ4JU.o
+                0x00000000000057dc                start_time
+                0x0000000000005814                stop_time
+                0x0000000000005834                get_time
+                0x0000000000005860                time_in_secs
+                0x0000000000005888                portable_init
+ .text          0x00000000000058b0     0x18c8 /tmp/ccPtVpqY.o
+                0x00000000000058b0                xputc
+                0x00000000000058e0                xputs
+                0x000000000000594c                xprintf
+ .text          0x0000000000007178      0x434 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+                0x0000000000007178                __udivdi3
+ .text          0x00000000000075ac        0x0 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+                0x00000000000075ac                . = ALIGN (0x4)
+
+.rodata         0x00000000000075ac      0x720
+ *(.rodata .rodata.*)
+ .rodata        0x00000000000075ac       0x22 /tmp/ccy5zAG9.o
+ *fill*         0x00000000000075ce        0x2 
+ .rodata.str1.4
+                0x00000000000075d0      0x482 /tmp/ccy5zAG9.o
+ *fill*         0x0000000000007a52        0x2 
+ .rodata        0x0000000000007a54       0x54 /tmp/ccmsVm7y.o
+ .rodata.str1.4
+                0x0000000000007aa8       0xb0 /tmp/ccmsVm7y.o
+                                         0xad (size before relaxing)
+ .rodata        0x0000000000007b58       0x18 /tmp/ccoO4O3D.o
+ .rodata        0x0000000000007b70       0x5c /tmp/ccPtVpqY.o
+ .rodata        0x0000000000007bcc      0x100 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+                0x0000000000007bcc                __clz_tab
+ *(.srodata .srodata.*)
+                0x0000000000007ccc                . = ALIGN (0x4)
+
+.rela.dyn       0x0000000000007ccc        0x0
+ .rela.init     0x0000000000007ccc        0x0 /tmp/cclD3I7i.o
+
+.data           0x0000000010000000       0x14 load address 0x0000000000007ccc
+                0x0000000010000000                . = ALIGN (0x4)
+                0x0000000010000000                _sdata = .
+ *(.data .data.*)
+ .data          0x0000000010000000        0x0 /tmp/cclD3I7i.o
+ .data          0x0000000010000000        0xc /tmp/ccy5zAG9.o
+                0x0000000010000000                mem_name
+ .data          0x000000001000000c        0x0 /tmp/ccUWy50q.o
+ .data          0x000000001000000c        0x0 /tmp/ccY2dDZw.o
+ .data          0x000000001000000c        0x0 /tmp/ccmsVm7y.o
+ .data          0x000000001000000c        0x0 /tmp/ccoO4O3D.o
+ .data          0x000000001000000c        0x8 /tmp/ccgLQ4JU.o
+                0x000000001000000c                seed4_volatile
+                0x0000000010000010                seed3_volatile
+ .data          0x0000000010000014        0x0 /tmp/ccPtVpqY.o
+ .data          0x0000000010000014        0x0 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .data          0x0000000010000014        0x0 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+ *(.sdata .sdata.*)
+                0x0000000010000014                . = ALIGN (0x4)
+                0x0000000010000014                _edata = .
+                0x0000000000007ccc                _sidata = LOADADDR (.data)
+                0x0000000000007ce0                _rom_image_end = (LOADADDR (.data) + SIZEOF (.data))
+
+.bss            0x0000000010000018      0x7f4 load address 0x0000000000007ce0
+                0x0000000010000018                . = ALIGN (0x4)
+                0x0000000010000018                _sbss = .
+ *(.bss .bss.*)
+ .bss           0x0000000010000018        0x0 /tmp/cclD3I7i.o
+ .bss           0x0000000010000018      0x7d0 /tmp/ccy5zAG9.o
+                0x0000000010000018                static_memblk
+ .bss           0x00000000100007e8        0x0 /tmp/ccUWy50q.o
+ .bss           0x00000000100007e8        0x0 /tmp/ccY2dDZw.o
+ .bss           0x00000000100007e8        0x0 /tmp/ccmsVm7y.o
+ .bss           0x00000000100007e8        0x0 /tmp/ccoO4O3D.o
+ .bss           0x00000000100007e8       0x1c /tmp/ccgLQ4JU.o
+                0x00000000100007f8                seed5_volatile
+                0x00000000100007fc                seed2_volatile
+                0x0000000010000800                seed1_volatile
+ .bss           0x0000000010000804        0x8 /tmp/ccPtVpqY.o
+                0x0000000010000808                xfunc_out
+ .bss           0x000000001000080c        0x0 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .bss           0x000000001000080c        0x0 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+ *(.sbss .sbss.*)
+ *(COMMON)
+                0x000000001000080c                . = ALIGN (0x4)
+                0x000000001000080c                _ebss = .
+                0x0000000010008000                _stack_top = (ORIGIN (RAM) + LENGTH (RAM))
+                0x0000000000001000                _stack_size = 0x1000
+                0x0000000010007000                _stack_limit = (_stack_top - _stack_size)
+                0x0000000000000001                ASSERT ((_ebss <= _stack_limit), RAM data overlaps reserved stack)
+                0x0000000000000001                ASSERT ((_rom_image_end <= (ORIGIN (ROM) + LENGTH (ROM))), ROM image too large)
+                0x0000000000000001                ASSERT (((_stack_top & 0xf) == 0x0), Stack must be 16-byte aligned)
+
+/DISCARD/
+ *(.comment)
+ *(.eh_frame*)
+ *(.note*)
+OUTPUT(/mnt/d/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/build/images10/performance/coremark.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x0000000000000000       0x21
+ .riscv.attributes
+                0x0000000000000000       0x1f /tmp/cclD3I7i.o
+ .riscv.attributes
+                0x000000000000001f       0x21 /tmp/ccy5zAG9.o
+ .riscv.attributes
+                0x0000000000000040       0x21 /tmp/ccUWy50q.o
+ .riscv.attributes
+                0x0000000000000061       0x21 /tmp/ccY2dDZw.o
+ .riscv.attributes
+                0x0000000000000082       0x21 /tmp/ccmsVm7y.o
+ .riscv.attributes
+                0x00000000000000a3       0x21 /tmp/ccoO4O3D.o
+ .riscv.attributes
+                0x00000000000000c4       0x21 /tmp/ccgLQ4JU.o
+ .riscv.attributes
+                0x00000000000000e5       0x21 /tmp/ccPtVpqY.o
+ .riscv.attributes
+                0x0000000000000106       0x21 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .riscv.attributes
+                0x0000000000000127       0x21 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+
+.debug_info     0x0000000000000000     0x1daf
+ .debug_info    0x0000000000000000     0x1245 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .debug_info    0x0000000000001245      0xb6a /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+
+.debug_abbrev   0x0000000000000000      0x4b4
+ .debug_abbrev  0x0000000000000000      0x2cc /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .debug_abbrev  0x00000000000002cc      0x1e8 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+
+.debug_loc      0x0000000000000000      0xbd0
+ .debug_loc     0x0000000000000000      0xbd0 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+
+.debug_aranges  0x0000000000000000       0x38
+ .debug_aranges
+                0x0000000000000000       0x20 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .debug_aranges
+                0x0000000000000020       0x18 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+
+.debug_ranges   0x0000000000000000      0x100
+ .debug_ranges  0x0000000000000000      0x100 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+
+.debug_line     0x0000000000000000      0xe40
+ .debug_line    0x0000000000000000      0xa82 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+ .debug_line    0x0000000000000a82      0x3be /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+
+.debug_str      0x0000000000000000      0x8db
+ .debug_str     0x0000000000000000      0x849 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_udivdi3.o)
+                                        0x8c9 (size before relaxing)
+ .debug_str     0x0000000000000849       0x92 /mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin/../lib/gcc/riscv64-unknown-elf/8.3.0/rv32im/ilp32/libgcc.a(_clz.o)
+                                        0x810 (size before relaxing)
