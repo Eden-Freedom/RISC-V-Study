@@ -35,6 +35,7 @@ module cpu_core(
     input wire bus2if_rsp_err_i,
     output wire if2bus_rsp_ready_o,
     output wire lsu2bus_fast_o,      // 透传 EX 的同步本地执行许可
+    output wire lsu2bus_chain_o,     // 旧读返回沿接续新读的同步许可
     output wire lsu2bus_req_valid_o, // CPU访存单元送往总线：请求有效，须保持到请求被接收
     output wire lsu2bus_req_write_o, // CPU访存单元送往总线：请求方向，1写入、0读取
     output wire [31:0] lsu2bus_req_addr_o, // CPU访存单元送往总线：请求的完整字节地址
@@ -145,7 +146,8 @@ module cpu_core(
   wire [31:0] rs1_data_forward;  //id_ex输入
   wire [31:0] rs2_data_forward;  //id_ex输入
 
-  wire clean_response;  // 原始同步 ROM 响应，尚未应用 EX 当拍的重定向  
+  wire clean_response;  // 原始同步 ROM 响应，尚未应用 EX 当拍的重定向
+  wire held_clean;      // IF/ID 自己保存的有效且无错记录  
   // BHT 只接收正常退休的条件分支。纠错也要训练，中断和同步异常都不训练。
   wire taken_ex;
   wire train_branch;
@@ -181,6 +183,7 @@ module cpu_core(
       .rst_ni(rst_ni),
       .valid_ifid_i(valid_fetch),
       .ready_ifid_o(ready_ifid),
+      .held_clean_o(held_clean),
       .ready_down_ifid_i(ready_idex),
       .flush_ifid_i(flush_ex),
       .pc_ifid_i(pc_fetch),
@@ -260,7 +263,7 @@ module cpu_core(
       .illegal_idex_o(illegal_idex)
   );
 
-  // P4. 仅考虑直接到达的合法 Load。沿 N 读原寄存器堆，避免将 EX 结果串到 RAM。
+  // P4.2. 对 IF/ID 选出的 Load 计算候选地址。使用原寄存器堆，避开 EX 结果长路径。
   // rs1 相关时由 EX 禁止提前读，原 rs1_data_forward 仍会给 ID/EX 保存新基址。
   wire [31:0] id_offset;
   wire [31:0] id_addr;
@@ -278,7 +281,11 @@ module cpu_core(
                       ((id_size == 3'd1) && !id_addr[0]) ||
                       ((id_size == 3'd2) && (id_addr[1:0] == 2'b00));
 
-  assign id_local_load = clean_response && ready_ifid && !illegal_decode &&
+  // 直通和暂存二选一。两者都只看同步来源，是否发起由 EX 判定。
+  wire id_clean;
+
+  assign id_clean      = held_clean || (ready_ifid && clean_response);
+  assign id_local_load = id_clean && !illegal_decode &&
                          (instr_ifid[6:0] == 7'b0000011) &&
                          (id_addr[31:15] == 17'h02000) && id_aligned;
 
@@ -323,6 +330,7 @@ ex ex_inst (
 
       .flush_ex_o(flush_ex),
       .lsu2bus_fast_o(lsu2bus_fast_o),
+      .lsu2bus_chain_o(lsu2bus_chain_o),
       .lsu2bus_req_valid_o(lsu2bus_req_valid_o),
       .lsu2bus_req_write_o(lsu2bus_req_write_o),
       .lsu2bus_req_addr_o(lsu2bus_req_addr_o),

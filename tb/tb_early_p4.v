@@ -39,7 +39,7 @@ module tb_early_p4;
     wire        response   = dut.bus2lsu_rsp_valid && dut.lsu2bus_rsp_ready;
     wire [31:0] addr       = dut.lsu2bus_req_addr;
     wire        blocked    = dut.lsu2bus_req_valid && !dut.bus2lsu_req_ready;
-
+    wire        expect_chain = valid && (word_id == 20) && response;
     // C. 独立程序。首字从高到低为 80、01、ab、cd，次字用于识别旧基址。
     initial begin : program_image
         dut.fabric.u_ram.u_ram.u_mem.mem[0] = 32'h8001_abcd;
@@ -191,7 +191,10 @@ module tb_early_p4;
                 (reading && writing) || (dut.cpu.wb_we && !retire)) begin
                 $fatal(1, "qualification pc=%h early=%b", pc, early);
             end
-
+            if (dut.lsu2bus_chain !== expect_chain ||
+                (expect_chain && (!reading || !retire || dut.cpu.pc_ifid !== 32'd84))) begin
+                $fatal(1, "bad x10 to x11 handoff");
+            end
             if (early) begin
                 if (!retire || !dut.cpu.ready_idex || !dut.cpu.valid_ifid ||
                     dut.cpu.pc_ifid !== pc + 4 || !dut.lsu2bus_req_valid ||
@@ -214,11 +217,12 @@ module tb_early_p4;
 
 
             if (reading) begin
-                if (!early && word_id != 13 && word_id != 20 && word_id != 21 && word_id != 23) begin
+                if (!early && word_id != 13 && word_id != 20 && word_id != 23) begin
                     $fatal(1, "extra read pc=%h", pc);
                 end
                 if (dut.fabric.u_ram.mem_word_addr !== addr[14:2] ||
-                    (word_id == 20 && addr !== 32'h1000_0004)) begin
+                    (word_id == 20 && !expect_chain && addr !== 32'h1000_0004) ||
+                    (expect_chain && addr !== 32'h1000_0000)) begin
                     $fatal(1, "wrong physical address");
                 end
                 reads <= reads + 1;
@@ -260,7 +264,7 @@ module tb_early_p4;
     always @(posedge clk) begin
         if (dut.cpu_rst_n) begin
             if (pending) begin
-                if (!valid || pc !== owner || request ||
+                if (!valid || pc !== owner || request !== expect_chain ||
                     dut.cpu.ex_inst.mem_pc_q !== owner || dut.cpu.ex_inst.mem_addr_q !== saved_addr ||
                     dut.cpu.ex_inst.mem_rd_q !== dut.cpu.instr_idex[11:7] ||
                     dut.cpu.ex_inst.mem_op_q !== dut.cpu.op_idex) begin
@@ -275,7 +279,12 @@ module tb_early_p4;
                                  dut.cpu.wb_addr !== dut.cpu.instr_idex[11:7]) begin
                         $fatal(1, "return not committed pc=%h", pc);
                     end
-                    pending <= 1'b0;
+                    // 字 20 收到 x10 的返回，同时用字 21 的身份替换记录。
+                    pending <= expect_chain;
+                    if (expect_chain) begin
+                        owner      <= dut.cpu.pc_ifid;
+                        saved_addr <= addr;
+                    end
                 end else if (word_id != 23 || !dut.cpu.stall_ex) begin
                     $fatal(1, "missing response");
                 end

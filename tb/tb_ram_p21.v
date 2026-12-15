@@ -55,6 +55,7 @@ module tb_ram_p21;
         .bus2if_rsp_err_o      (if_fault),
         .if2bus_rsp_ready_i    (1'b1),
         .lsu2bus_fast_i        (1'b0),  // 保留可背压的普通本地接口测试
+        .lsu2bus_chain_i       (1'b0),  // 普通请求不做接续读
         .lsu2bus_req_valid_i   (req),
         .lsu2bus_req_write_i   (write_en),
         .lsu2bus_req_addr_i    (addr),

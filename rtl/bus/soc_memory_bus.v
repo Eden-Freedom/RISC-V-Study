@@ -15,6 +15,7 @@ module soc_memory_bus (
     output wire        bus2if_rsp_err_o,                        // 响应错误，高有效
     input  wire        if2bus_rsp_ready_i,                      // 来源可消费响应，高有效
     input  wire        lsu2bus_fast_i,                          // 同步本地执行许可，快写同沿确认
+    input  wire        lsu2bus_chain_i,                         // RAM_LOAD 保证收旧读，同时呈现下一笔读
     input  wire        lsu2bus_req_valid_i,                     // 请求有效，保持到接收
     input  wire        lsu2bus_req_write_i,                     // 1写0读
     input  wire [31:0] lsu2bus_req_addr_i,                      // 完整字节地址
@@ -105,6 +106,8 @@ module soc_memory_bus (
     wire        fast_valid;
     wire        fast_fire;
     wire        fast_write_done;
+    wire        chain_valid;
+    wire        chain_fire;
     // 3b. 只分流请求。完整字节地址先检查 32 KiB 窗口，再检查大小和对齐。
     assign ram_hit = (lsu2bus_req_addr_i[31:15] == 17'h02000);
     assign size_ok = (lsu2bus_req_size_i == 3'd0) ||
@@ -124,12 +127,19 @@ module soc_memory_bus (
     assign use_local       = ram_hit && size_ok;
     assign fast_valid      = rst_ni && ram_run_q && (lsu_route_q == LSU_FREE) &&
                              lsu2bus_fast_i && use_local;
-    assign fast_fire       = fast_valid && local_req_ready;
-    assign fast_write_done = fast_fire && lsu2bus_req_write_i;
+    // chain 是 EX 在 RAM_LOAD 对本沿接收旧响应的同步承诺，不含 CPU 异步复位。
+    // 只允许读替换读。普通 P2.1 事务不发 chain，旧响应不就绪时保持原有背压。
+    assign chain_valid = rst_ni && ram_run_q && (lsu_route_q == LSU_LOCAL) &&
+                         local_rsp_valid && lsu2bus_chain_i && !lsu2bus_req_write_i && use_local;
+    assign chain_fire  = chain_valid && local_req_ready;
+    assign fast_fire   = (fast_valid && local_req_ready) || chain_fire;
+
+    // 仅空闲路径的写可以即时确认。不能用包含 chain 的 fast_fire 生成旧响应。
+    assign fast_write_done = fast_valid && local_req_ready && lsu2bus_req_write_i;
 
     // 3b-3. 普通握手继续支持 P2.1 本地协议和慢路。同一请求绝不送到两个入口。
     assign lsu_offer       = rst_ni && !mode_boot_i && (lsu_route_q == LSU_FREE) &&
-                             lsu2bus_req_valid_i && !lsu2bus_fast_i;
+    lsu2bus_req_valid_i && !lsu2bus_fast_i && !lsu2bus_chain_i;
     assign local_req_valid = lsu_offer && use_local;
     assign slow_req_valid  = lsu_offer && !use_local;
 
@@ -151,7 +161,14 @@ module soc_memory_bus (
                 end
             end
 
-            LSU_LOCAL, LSU_SLOW: begin
+            // 旧响应和新请求同沿握手时，沿后仍只有一笔本地读在途。
+            LSU_LOCAL: begin
+                if (local_rsp_valid && local_rsp_ready && !chain_fire) begin
+                    lsu_route_d = LSU_FREE;
+                end
+            end
+
+            LSU_SLOW: begin
                 if (bus2lsu_rsp_valid_o && lsu2bus_rsp_ready_i) begin
                     lsu_route_d = LSU_FREE;
                 end
@@ -284,7 +301,7 @@ module soc_memory_bus (
     ahb_ram_slave u_ram (
         .clk_i                       (clk_i),
         .rst_ni                      (rst_ni),
-        .fast_valid_i                (fast_valid),
+        .fast_valid_i                (fast_valid || chain_valid),
         .local_req_valid_i           (local_req_valid),
         .local_req_ready_o           (local_req_ready),
         .local_req_addr_i            (lsu2bus_req_addr_i),

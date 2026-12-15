@@ -43,6 +43,7 @@ module tb_ifrom_p11;
         .if2bus_rsp_ready_i    (accept),
         
         .lsu2bus_fast_i        (1'b0),  // 继续检查 P2.1 普通握手
+        .lsu2bus_chain_i       (1'b0),  // 普通请求不做接续读
         .lsu2bus_req_valid_i   (data_req),
         .lsu2bus_req_write_i   (data_we),
         .lsu2bus_req_addr_i    (data_addr),

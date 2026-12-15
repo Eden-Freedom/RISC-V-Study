@@ -5,6 +5,7 @@ module if_id (
     input  wire        rst_ni,
     input  wire        valid_ifid_i,
     output wire        ready_ifid_o,
+    output wire        held_clean_o,  // 暂存项有效且无取指故障，高有效
     input  wire        ready_down_ifid_i,
     input  wire        flush_ifid_i,
 
@@ -32,6 +33,8 @@ module if_id (
 
     // 满时不向上游借用本拍的下游 ready，切断 EX 到 BRAM 使能的组合路径。
     assign ready_ifid_o = !held_q;
+    // 暂存时只信这一项自己的故障位，不能用后面一条 ROM 响应的状态。
+    assign held_clean_o = held_q && !held_fault_q;
     assign save_item    = !held_q && valid_ifid_i && !ready_down_ifid_i &&
                           rst_ni && !flush_ifid_i;
     assign valid_ifid_o = rst_ni && !flush_ifid_i && (held_q || valid_ifid_i);

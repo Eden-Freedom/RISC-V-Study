@@ -438,9 +438,11 @@ module tb_coremark_perf;
         if (count_now && ram_read) begin
             if (commit) begin
                 // 用真实退休与物理读相交识别提前读，不依赖新 RTL 的内部名称。
-                if (!local_id_load || !dut.cpu.ready_idex || !dut.cpu.ready_ifid ||
-                    dut.cpu.redirect_ex || (!simple_alu && !is_branch) ||
-                    (simple_alu && rd != 0 && rd == id_inst[19:15]) ||
+                if (!local_id_load || !dut.cpu.ready_idex || dut.cpu.redirect_ex ||
+                    (!is_load && (!dut.cpu.ready_ifid || (!simple_alu && !is_branch))) ||
+                    (is_load && (!dut.cpu.ex_inst.load_done || dut.bus2lsu_rsp_err ||
+                                 dut.cpu.irq_eligible_csr)) ||
+                    ((simple_alu || is_load) && rd != 0 && rd == id_inst[19:15]) ||
                     dut.lsu2bus_req_addr !== id_addr ||
                     dut.fabric.u_ram.mem_word_addr !== id_addr[14:2]) begin
                     $fatal(1, "P4 illegal overlap pc=%h", dut.cpu.pc_idex);
@@ -471,6 +473,38 @@ module tb_coremark_perf;
                 after_store <= after_store + 1;
             end else if (!simple_alu) begin
                 other_load <= other_load + 1;
+            end
+        end
+    end
+
+    // G6. 只在老 Load 真正完成、下一条本地 Load 被接收的沿计一次。
+    longint unsigned pairs     = 0;
+    longint unsigned pair_raw  = 0;
+    longint unsigned held_ok   = 0;
+    longint unsigned direct_ok = 0;
+    longint unsigned pair_waw  = 0;
+    longint unsigned joined    = 0;
+
+    always @(posedge clk) begin : count_pairs
+        if (count_now && commit && is_load && local_id_load && dut.cpu.ready_idex) begin
+            if (!dut.cpu.ex_inst.load_done || dut.cpu.pc_ifid !== dut.cpu.pc_idex + 4) begin
+                $fatal(1, "unexpected predecessor in fixed image");
+            end
+            pairs <= pairs + 1;
+            if (rd != 0 && rd == id_inst[19:15]) begin
+                pair_raw <= pair_raw + 1;
+            end else begin
+                if (dut.cpu.ready_ifid) begin
+                    direct_ok <= direct_ok + 1;
+                end else begin
+                    held_ok <= held_ok + 1;
+                end
+                if (rd != 0 && rd == id_inst[11:7]) begin
+                    pair_waw <= pair_waw + 1;
+                end
+            end
+            if (ram_read) begin
+                joined <= joined + 1;
             end
         end
     end
@@ -511,6 +545,12 @@ module tb_coremark_perf;
                      prior_alu, base_raw, held_load, eligible, early_reads, normal_reads);
             $display("P4 branch=%0d bubble=%0d after_load=%0d after_store=%0d other=%0d",
                      after_branch, bubble_load, after_load, after_store, other_load);
+            $display("P42 pairs=%0d raw=%0d held_ok=%0d direct_ok=%0d waw=%0d joined=%0d",
+                     pairs, pair_raw, held_ok, direct_ok, pair_waw, joined);
+            if (after_load != pairs || pairs != pair_raw + held_ok + direct_ok ||
+                joined > held_ok + direct_ok || early_reads != eligible + after_branch + joined) begin
+                $fatal(1, "P42 pair accounting mismatch");
+            end
             if (early_reads + normal_reads + 1 != loads ||
                 prior_alu + after_branch + bubble_load + after_load + after_store + other_load
                     != early_reads + normal_reads ||

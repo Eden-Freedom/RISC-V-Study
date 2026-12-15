@@ -229,6 +229,7 @@ module tb_lsu_p22;
     reg        expect_return = 1'b0;
     reg [31:0] load_pc       = 32'd0;
 
+    wire       expect_chain  = expect_return && occupied && (index == 10 || index == 11);
     always @(posedge clk) begin
         if (dut.cpu_rst_n) begin
             if (fast !== (read_port || write_port) || (fast && slow) ||
@@ -246,12 +247,21 @@ module tb_lsu_p22;
                 $fatal(1, "store must retire on write pc=%h", pc);
             end
 
-            // 固定程序中只有字 6 的 ADDI 允许提前发起字 7 的 LBU。
+            // 字 6 是 P4.1 的提前读。字 10、11 返回时才允许 P4.2 接续读。
+            if (dut.lsu2bus_chain !== expect_chain) begin
+                $fatal(1, "qualification mismatch pc=%h", pc);
+            end
             if (overlap) begin
                 if (read_port !== 1'b1 || retire !== 1'b1 || response !== 1'b0 ||
                     dut.cpu.wb_we !== 1'b1 || dut.cpu.pc_ifid !== 32'd28 ||
                     dut.lsu2bus_req_addr !== 32'h1000_0007 || dut.lsu2bus_req_size !== 0) begin
                     $fatal(1, "bad ID load request pc=%h", pc);
+                end
+            end else if (expect_chain) begin
+                if (read_port !== 1'b1 || dut.cpu.pc_ifid !== pc + 4 ||
+                    dut.lsu2bus_req_addr !== (index == 10 ? 32'h1000_000a : 32'h1000_0008) ||
+                    dut.lsu2bus_req_size !== (index == 10 ? 3'd1 : 3'd2)) begin
+                    $fatal(1, "bad chained read pc=%h", pc);
                 end
             end else if (read_port && (retire !== 1'b0 || response !== 1'b0 ||
                                        dut.cpu.wb_we !== 1'b0 || dut.cpu.stall_ex !== 1'b1)) begin
@@ -259,7 +269,7 @@ module tb_lsu_p22;
             end
 
             if (expect_return && (pc !== load_pc || retire !== 1'b1 ||
-                                  response !== 1'b1 || request !== 1'b0 ||
+            response !== 1'b1 || request !== expect_chain ||
                                   dut.cpu.wb_we !== 1'b1 || dut.bus2lsu_rsp_err !== 1'b0)) begin
                 $fatal(1, "load return mismatch pc=%h expected=%h", pc, load_pc);
             end
@@ -273,7 +283,7 @@ module tb_lsu_p22;
             end
 
             expect_return <= read_port;
-            load_pc       <= overlap ? dut.cpu.pc_ifid : pc;
+            load_pc       <= (overlap || expect_chain) ? dut.cpu.pc_ifid : pc;
         end
     end
 
@@ -309,7 +319,23 @@ module tb_lsu_p22;
                     end
                 end
 
-                5, 10, 11, 12, 14: begin
+                // 字 10 首沿发读，次沿同时启动 11。字 11 的返回沿继续启动 12。
+                10: begin
+                    if (!read_port || retire !== expect_return ||
+                        (expect_return && (dut.cpu.wb_addr !== 6 || dut.cpu.wb_data !== 32'hffff_ff80))) begin
+                        $fatal(1, "LH and next read must share return edge");
+                    end
+                end
+
+                11, 12: begin
+                    if (!expect_return || !retire || read_port !== (index == 11) ||
+                        (index == 11 && (dut.cpu.wb_addr !== 7 || dut.cpu.wb_data !== 32'hff80)) ||
+                        (index == 12 && (dut.cpu.wb_addr !== 8 || dut.cpu.wb_data !== 32'hff80_0080))) begin
+                        $fatal(1, "broken continuous return pc=%h", pc);
+                    end
+                end
+
+                5, 14: begin
                     if (read_port !== !expect_return) begin
                         $fatal(1, "load must occupy exactly two cycles pc=%h", pc);
                     end

@@ -58,6 +58,7 @@ module ex (
     output reg [31:0] redirect_addr_ex_o, // 重定向的完整目标字节地址
     output reg        flush_ex_o, // 清除IF/ID和ID/EX中的年轻指令
     output wire lsu2bus_fast_o,      // 同步的本地 RAM 执行许可，高有效
+    output wire lsu2bus_chain_o,     // 本沿接收旧读且呈现下一笔读，同步高有效
     output wire lsu2bus_req_valid_o, // CPU访存单元送往总线：请求有效，须保持到请求被接收
     output wire lsu2bus_req_write_o, // CPU访存单元送往总线：请求方向，1写入、0读取
     output wire [31:0] lsu2bus_req_addr_o, // CPU访存单元送往总线：请求的完整字节地址
@@ -284,6 +285,17 @@ module ex (
                       (mem_state_q == MEM_IDLE) && !irq_boundary &&
                       ((simple_alu && !base_raw) || branch_hit) && (id_pc_i == actual_next_pc);
 
+  // D4. RAM_LOAD 在正常运行时总能接收旧响应。只允许无错的连续本地读。
+  // 直接检查待处理中断，给下一条留出可抢占边界。不能用只在空闲时成立的 irq_boundary。
+  wire chain_load;
+
+  assign chain_load = (mem_state_q == RAM_LOAD) && bus2lsu_rsp_valid_i &&
+                      !bus2lsu_rsp_err_i && !irq_eligible_ex_i &&
+                      valid_ex_i && id_local_load_i && !base_raw &&
+                      (id_pc_i == sequential_pc);
+
+  assign lsu2bus_chain_o = chain_load;
+
   // E. fast_o 是已到 EX 执行沿的本地访问许可。只用同步来源驱动阵列。
   // CPU 侧握手另受 rst_ni 约束。fabric 在自己的同步复位边界停止物理操作。
   assign mem_start = (mem_state_q == MEM_IDLE) && valid_ex_i && mem_is_op_c &&
@@ -293,14 +305,16 @@ module ex (
   assign lsu2bus_fast_o = early_load || fast_first || (mem_state_q == RAM_HOLD);
 
   // F. ID 提前读、EX 首次请求与已保存请求互斥。写值只归原 EX 路径所有。
-  // MEM_IDLE 中 EX 若非访存，可预选 ID 字段。仅 fast_o 或 MEM_REQ 才发请求。
+  // 选中 ID 不代表发请求。首拍、接续读和保持重试分别给出许可。
   // 让地址和大小选择与完整地址检查并行，避免 early_load 再串接一次地址选择。
   wire       select_id;
   reg        request_write;
   reg [31:0] request_addr;
   reg [2:0]  request_size;
 
-  assign select_id = (mem_state_q == MEM_IDLE) && !mem_is_op_c;
+  // RAM_LOAD 的旧数据只用 mem_*_q 解释，因此请求口可以预选下一条。
+  assign select_id = ((mem_state_q == MEM_IDLE) && !mem_is_op_c) ||
+                     (mem_state_q == RAM_LOAD);
 
   always @(*) begin
     request_write = mem_write_q;
@@ -318,7 +332,8 @@ module ex (
     end
   end
 
-  assign lsu2bus_req_valid_o = rst_ni && (lsu2bus_fast_o || (mem_state_q == MEM_REQ));
+  assign lsu2bus_req_valid_o = rst_ni && (lsu2bus_fast_o || chain_load ||
+                                          (mem_state_q == MEM_REQ));
   assign lsu2bus_req_write_o = request_write;
   assign lsu2bus_req_addr_o  = request_addr;
   assign lsu2bus_req_size_o  = request_size;
@@ -842,7 +857,14 @@ end
       end
 
       RAM_LOAD: begin
-        if (rsp_fire) begin
+        // 本沿老读一定先完成。新请求受阻时保留年轻字段，下一拍独立重试。
+        if (chain_load) begin
+          if (req_fire) begin
+            mem_state_d = RAM_LOAD;
+          end else begin
+            mem_state_d = RAM_HOLD;
+          end
+        end else if (rsp_fire) begin
           mem_state_d = MEM_IDLE;
         end
       end
@@ -887,7 +909,7 @@ end
       mem_addr_q  <= 32'd0;
       mem_write_q <= 1'b0;
       mem_size_q  <= 3'd0;
-    end else if (early_load) begin
+    end else if (early_load || chain_load) begin
       // 本沿仍是老指令退休。记录年轻 Load 的身份，下一沿才允许它写回。
       mem_op_q    <= id_op_i;
       mem_rd_q    <= id_rd_i;

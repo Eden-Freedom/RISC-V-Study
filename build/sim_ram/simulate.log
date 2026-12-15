@@ -1,6 +1,6 @@
 # vsim -c work.tb_ram_p21 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 11:32:54 on Dec 15,2026
-# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Start time: 12:12:13 on Dec 15,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -18,10 +18,10 @@
 # onfinish stop
 #  run -all
 # PASS: P21 RAM direct local=19 slow=9 rsp=26 R=8 W=10 parallel=14
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_ram_p21.v(459)
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_ram_p21.v(460)
 #    Time: 2740 ns  Iteration: 1  Instance: /tb_ram_p21
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_ram_p21.v line 459
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_ram_p21.v line 459
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_ram_p21.v line 460
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_ram_p21.v line 460
 #  quit -f
-# End time: 11:32:55 on Dec 15,2026, Elapsed time: 0:00:01
+# End time: 12:12:15 on Dec 15,2026, Elapsed time: 0:00:02
 # Errors: 0, Warnings: 0

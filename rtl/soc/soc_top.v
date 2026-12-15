@@ -61,6 +61,7 @@ module soc_top #(
     assign irq_external = irq_external_i || uart_irq_q;
 
     wire lsu2bus_fast;
+    wire lsu2bus_chain;  // 只在旧 RAM 读返回沿使用，不表示第二个在途槽
 
     // 1. IF 直连 ROM。fabric 内部分流 LSU，合法 RAM 直连，其他请求和 BOOT 走 AHB。
     wire if2bus_req_valid, bus2if_req_ready, bus2if_rsp_valid, bus2if_rsp_err, if2bus_rsp_ready;
@@ -99,6 +100,7 @@ module soc_top #(
         .bus2if_rsp_err_i               (bus2if_rsp_err),
         .if2bus_rsp_ready_o             (if2bus_rsp_ready),
         .lsu2bus_fast_o                 (lsu2bus_fast),
+        .lsu2bus_chain_o                (lsu2bus_chain),
         .lsu2bus_req_valid_o            (lsu2bus_req_valid),
         .lsu2bus_req_write_o            (lsu2bus_req_write),
         .lsu2bus_req_addr_o             (lsu2bus_req_addr),
@@ -124,6 +126,7 @@ module soc_top #(
         .bus2if_rsp_err_o               (bus2if_rsp_err),
         .if2bus_rsp_ready_i             (if2bus_rsp_ready),
         .lsu2bus_fast_i                 (lsu2bus_fast),
+        .lsu2bus_chain_i                (lsu2bus_chain),
         .lsu2bus_req_valid_i            (lsu2bus_req_valid),
         .lsu2bus_req_write_i            (lsu2bus_req_write),
         .lsu2bus_req_addr_i             (lsu2bus_req_addr),

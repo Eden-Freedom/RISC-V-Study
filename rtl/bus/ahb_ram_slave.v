@@ -7,7 +7,7 @@ module ahb_ram_slave (
     input  wire        rst_ni,                // 同步低有效，仅清事务
     input  wire        fast_valid_i,          // 已通过地址、RUN、在途检查的 EX 执行许可
     input  wire        local_req_valid_i,     // 高有效，已通过完整地址检查
-    output wire        local_req_ready_o,     // 高有效，空闲且无 AHB 地址
+    output wire        local_req_ready_o,     // 无 AHB 竞争的空闲槽或连续快读槽
     input  wire [31:0] local_req_addr_i,      // 字节地址，低两位用于选通
     input  wire [2:0]  local_req_size_i,      // 0 字节、1 半字、2 字
     input  wire        local_req_write_i,     // 1 写，0 读
@@ -76,9 +76,14 @@ module ahb_ram_slave (
                       ((mst2ahb_hsize_i == 3'd1) && mst2ahb_haddr_i[0]) ||
                       ((mst2ahb_hsize_i == 3'd2) && (mst2ahb_haddr_i[1:0] != 2'b00));
 
-    assign local_req_ready_o = rst_ni && (state_q == IDLE) && !addr_fire;
+    // 只有旧读响应可换入新快读。ready 不依赖 fast_valid_i，避免写确认组合反馈。
+    // 普通入口仍只在 IDLE 握手。新快读的许可已在 fabric 用同步信号筛选。
+    wire read_slot;
+
+    assign read_slot         = (state_q == LOCAL_RESP) && !write_q && !local_req_write_i;
+    assign local_req_ready_o = rst_ni && !addr_fire && ((state_q == IDLE) || read_slot);
     assign fast_fire         = fast_valid_i && local_req_ready_o;
-    assign local_fire        = local_req_valid_i && local_req_ready_o;
+    assign local_fire        = local_req_valid_i && local_req_ready_o && (state_q == IDLE);
     assign local_done        = local_rsp_valid_o && local_rsp_ready_i;
 
     // D. 只计算下一状态 state_d。旧 AHB 完成沿可同时接收下一个地址。
@@ -122,7 +127,8 @@ module ahb_ram_slave (
             end
 
             LOCAL_RESP: begin
-                if (local_done) begin
+                // 沿 N 取走旧字，同时读取新字就保持 LOCAL_RESP。
+                if (local_done && !fast_fire) begin
                     state_d = IDLE;
                 end
             end
@@ -174,7 +180,7 @@ module ahb_ram_slave (
         end
     end
 
-    // H. 各自的返回译码。LOCAL_RESP 期间不再使能阵列，同步读输出自然保持。
+    // H. 沿前仍返回旧字。接续读沿后更新同步输出，无接续时自然保持。
     assign local_rsp_valid_o = rst_ni && (state_q == LOCAL_RESP);
     assign local_rsp_data_o  = (local_rsp_valid_o && !write_q) ? mem_rdata : 32'd0;
 
