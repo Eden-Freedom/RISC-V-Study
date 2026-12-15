@@ -1,6 +1,6 @@
 # vsim -c work.tb_bht_p32 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 10:47:22 on Dec 15,2026
-# ** Note: (vsim-3812) Design is being optimized...
+# Start time: 11:32:42 on Dec 15,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -32,10 +32,10 @@
 # P32 word=65 slot=1 taken=1 state=00->01 pred=00000108
 # P32 word=78 slot=14 taken=1 state=01->10 pred=0000013c
 # PASS: P32 BHT updates=14 traps=3 mret=3 collision=1 reset=1
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_bht_p32.v(278)
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_bht_p32.v(279)
 #    Time: 4810 ns  Iteration: 1  Instance: /tb_bht_p32
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_bht_p32.v line 278
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_bht_p32.v line 278
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_bht_p32.v line 279
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_bht_p32.v line 279
 #  quit -f
-# End time: 10:47:23 on Dec 15,2026, Elapsed time: 0:00:01
+# End time: 11:32:44 on Dec 15,2026, Elapsed time: 0:00:02
 # Errors: 0, Warnings: 0

@@ -381,6 +381,100 @@ module tb_coremark_perf;
         end
     end
 
+    // G4. 在退休流里先问 Load 的下一条能否独立运算，再反向看 ID 中的 Load。
+    wire simple_alu = (opcode == 7'b0010011) || (opcode == 7'b0110111) ||
+                      (opcode == 7'b0010111) ||
+                      ((opcode == 7'b0110011) && (inst[31:25] != 7'b0000001));
+    wire next_dep   = (previous_rd != 0) && ((uses_rs1 && rs1 == previous_rd) ||
+                                             (uses_rs2 && rs2 == previous_rd));
+    wire [31:0] id_inst = dut.cpu.instr_ifid;
+    wire [31:0] id_addr = dut.cpu.rs1_data_forward + dut.cpu.imm_decode;
+    wire local_id_load  = dut.cpu.valid_ifid && !dut.cpu.fault_ifid &&
+                          !dut.cpu.illegal_decode && (id_inst[6:0] == 7'b0000011) &&
+                          (id_addr[31:15] == 17'h02000);
+    wire ram_read       = dut.fabric.u_ram.mem_read;
+
+    bit previous_local = 0;
+    longint unsigned next_raw        = 0;
+    longint unsigned independent_alu = 0;
+    longint unsigned dual_write      = 0;
+    longint unsigned same_rd         = 0;
+    longint unsigned prior_alu       = 0;
+    longint unsigned base_raw        = 0;
+    longint unsigned held_load       = 0;
+    longint unsigned eligible        = 0;
+    longint unsigned early_reads     = 0;
+    longint unsigned normal_reads    = 0;
+
+    always @(posedge clk) begin : profile_load
+        if (count_now && commit) begin
+            previous_local <= is_load && (dut.cpu.ex_inst.mem_addr_q[31:15] == 17'h02000);
+            if (previous_local && next_dep) begin
+                next_raw <= next_raw + 1;
+            end
+            if (previous_local && simple_alu && !next_dep) begin
+                independent_alu <= independent_alu + 1;
+                if (previous_rd != 0 && rd != 0) begin
+                    dual_write <= dual_write + 1;
+                    if (rd == previous_rd) begin
+                        same_rd <= same_rd + 1;
+                    end
+                end
+            end
+
+            // 固定镜像中所有退休访存都合法对齐，前一条写基址时单独归类。
+            if (local_id_load && simple_alu) begin
+                prior_alu <= prior_alu + 1;
+                if (rd != 0 && rd == id_inst[19:15]) begin
+                    base_raw <= base_raw + 1;
+                end else if (!dut.cpu.ready_ifid) begin
+                    held_load <= held_load + 1;
+                end else begin
+                    eligible <= eligible + 1;
+                end
+            end
+        end
+
+        if (count_now && ram_read) begin
+            if (commit) begin
+                // 用真实退休与物理读相交识别提前读，不依赖新 RTL 的内部名称。
+                if (!local_id_load || !dut.cpu.ready_idex || !dut.cpu.ready_ifid ||
+                    dut.cpu.redirect_ex || (!simple_alu && !is_branch) ||
+                    (simple_alu && rd != 0 && rd == id_inst[19:15]) ||
+                    dut.lsu2bus_req_addr !== id_addr ||
+                    dut.fabric.u_ram.mem_word_addr !== id_addr[14:2]) begin
+                    $fatal(1, "P4 illegal overlap pc=%h", dut.cpu.pc_idex);
+                end
+                early_reads <= early_reads + 1;
+            end else begin
+                normal_reads <= normal_reads + 1;
+            end
+        end
+    end
+
+    // G5. 用真正的 ID/EX 接收沿把每次本地读归到前一条指令或气泡。
+    longint unsigned after_branch = 0;
+    longint unsigned bubble_load  = 0;
+    longint unsigned after_load   = 0;
+    longint unsigned after_store  = 0;
+    longint unsigned other_load   = 0;
+
+    always @(posedge clk) begin
+        if (count_now && local_id_load && dut.cpu.ready_idex) begin
+            if (!dut.cpu.valid_idex) begin
+                bubble_load <= bubble_load + 1;
+            end else if (is_branch) begin
+                after_branch <= after_branch + 1;
+            end else if (is_load) begin
+                after_load <= after_load + 1;
+            end else if (is_store) begin
+                after_store <= after_store + 1;
+            end else if (!simple_alu) begin
+                other_load <= other_load + 1;
+            end
+        end
+    end
+
         // H. 窗口关闭后核对统计。由 UART 最后一行触发，此时计数已稳定。
     task automatic report_result;
         longint unsigned total;
@@ -410,6 +504,19 @@ module tb_coremark_perf;
 
             cpi      = real'(cycles) / real'(retired);
             estimate = 1.0e6 * RUNS / real'(cycles);
+
+            $display("P4 next_raw=%0d independent_alu=%0d dual_write=%0d same_rd=%0d",
+                     next_raw, independent_alu, dual_write, same_rd);
+            $display("P4 prior_alu=%0d base_raw=%0d held=%0d eligible=%0d early=%0d normal=%0d",
+                     prior_alu, base_raw, held_load, eligible, early_reads, normal_reads);
+            $display("P4 branch=%0d bubble=%0d after_load=%0d after_store=%0d other=%0d",
+                     after_branch, bubble_load, after_load, after_store, other_load);
+            if (early_reads + normal_reads + 1 != loads ||
+                prior_alu + after_branch + bubble_load + after_load + after_store + other_load
+                    != early_reads + normal_reads ||
+                prior_alu != base_raw + held_load + eligible) begin
+                $fatal(1, "P4 load accounting mismatch");
+            end            
 
             $display("P0 cycles=%0d retired=%0d ticks=%0d delta=%0d",
                      cycles, retired, ticks, delta);

@@ -224,6 +224,7 @@ module tb_lsu_p22;
         end
     end
 
+    wire       overlap       = occupied && (index == 6);
     // F. 上一沿发起的每个快速读必须在本沿完成，同一 PC 只能读一次。
     reg        expect_return = 1'b0;
     reg [31:0] load_pc       = 32'd0;
@@ -245,8 +246,15 @@ module tb_lsu_p22;
                 $fatal(1, "store must retire on write pc=%h", pc);
             end
 
-            if (read_port && (retire !== 1'b0 || response !== 1'b0 ||
-                              dut.cpu.wb_we !== 1'b0 || dut.cpu.stall_ex !== 1'b1)) begin
+            // 固定程序中只有字 6 的 ADDI 允许提前发起字 7 的 LBU。
+            if (overlap) begin
+                if (read_port !== 1'b1 || retire !== 1'b1 || response !== 1'b0 ||
+                    dut.cpu.wb_we !== 1'b1 || dut.cpu.pc_ifid !== 32'd28 ||
+                    dut.lsu2bus_req_addr !== 32'h1000_0007 || dut.lsu2bus_req_size !== 0) begin
+                    $fatal(1, "bad ID load request pc=%h", pc);
+                end
+            end else if (read_port && (retire !== 1'b0 || response !== 1'b0 ||
+                                       dut.cpu.wb_we !== 1'b0 || dut.cpu.stall_ex !== 1'b1)) begin
                 $fatal(1, "early load completion pc=%h", pc);
             end
 
@@ -265,7 +273,7 @@ module tb_lsu_p22;
             end
 
             expect_return <= read_port;
-            load_pc       <= pc;
+            load_pc       <= overlap ? dut.cpu.pc_ifid : pc;
         end
     end
 
@@ -287,7 +295,21 @@ module tb_lsu_p22;
                     end
                 end
 
-                5, 7, 10, 11, 12, 14: begin
+                6: begin
+                    if (retire !== 1'b1 || read_port !== 1'b1 ||
+                        dut.cpu.wb_addr !== 5'd4 || dut.cpu.wb_data !== 32'hffff_ff81) begin
+                        $fatal(1, "ADDI must retire with next LBU request");
+                    end
+                end
+
+                7: begin
+                    if (!expect_return || retire !== 1'b1 || read_port !== 1'b0 ||
+                        dut.cpu.wb_addr !== 5'd5 || dut.cpu.wb_data !== 32'h0000_0080) begin
+                        $fatal(1, "LBU must finish on first EX edge");
+                    end
+                end
+
+                5, 10, 11, 12, 14: begin
                     if (read_port !== !expect_return) begin
                         $fatal(1, "load must occupy exactly two cycles pc=%h", pc);
                     end

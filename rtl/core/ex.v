@@ -41,6 +41,14 @@ module ex (
     input wire [11:0] csr_addr_ex_i,
     input wire [ 4:0] rd_addr_ex_i,
 
+    // ID 直通候选。地址来自寄存器堆，基址相关与中断由本模块拦截。
+    input wire        id_local_load_i,
+    input wire [31:0] id_pc_i,
+    input wire [31:0] id_addr_i,
+    input wire [2:0]  id_size_i,
+    input wire [5:0]  id_op_i,
+    input wire [4:0]  id_rs1_i,
+    input wire [4:0]  id_rd_i,
 
     output reg        we_ex_o,
     output reg [ 4:0] waddr_ex_o,
@@ -254,20 +262,67 @@ module ex (
     endcase
   end
 
+  // D1. 白名单中的单拍整数运算都写 rd。排除 M 扩展，禁止读旧的基址。
+  wire simple_alu;
+  wire base_raw;
+  wire branch_hit;
+  wire early_load;
+
+  assign simple_alu = (instr_ex_i[6:0] == 7'b0010011) ||
+                      (instr_ex_i[6:0] == 7'b0110111) ||
+                      (instr_ex_i[6:0] == 7'b0010111) ||
+                      ((instr_ex_i[6:0] == 7'b0110011) && (instr_ex_i[31:25] != 7'b0000001));
+  assign base_raw   = (rd_addr_ex_i != 5'd0) && (rd_addr_ex_i == id_rs1_i);
+
+  // D2. B 指令不写 rd。真实后继必须对齐且与预测相等，纠错沿禁止年轻读。
+  assign branch_hit = (instr_ex_i[6:0] == 7'b1100011) &&
+                      (actual_next_pc[1:0] == 2'b00) && (actual_next_pc == pred_pc_ex_i);
+
+  // D3. 不从带异步复位的 consume、flush 或写回口反推许可。
+  // 只在老指令必能正常完成且 ID 正是其真实后继时使用空闲 RAM 端口。
+  assign early_load = id_local_load_i && valid_ex_i && !fault_ex_i && !illegal_ex_i &&
+                      (mem_state_q == MEM_IDLE) && !irq_boundary &&
+                      ((simple_alu && !base_raw) || branch_hit) && (id_pc_i == actual_next_pc);
+
   // E. fast_o 是已到 EX 执行沿的本地访问许可。只用同步来源驱动阵列。
   // CPU 侧握手另受 rst_ni 约束。fabric 在自己的同步复位边界停止物理操作。
   assign mem_start = (mem_state_q == MEM_IDLE) && valid_ex_i && mem_is_op_c &&
                      !fault_ex_i && !illegal_ex_i && !mem_bad_align_c && !irq_boundary;
 
   assign fast_first     = mem_start && ram_hit;
-  assign lsu2bus_fast_o = fast_first || (mem_state_q == RAM_HOLD);
+  assign lsu2bus_fast_o = early_load || fast_first || (mem_state_q == RAM_HOLD);
 
-  // F. 首拍使用 ID/EX 的组合结果，阻塞重试与慢请求一律使用保存的字段。
+  // F. ID 提前读、EX 首次请求与已保存请求互斥。写值只归原 EX 路径所有。
+  // MEM_IDLE 中 EX 若非访存，可预选 ID 字段。仅 fast_o 或 MEM_REQ 才发请求。
+  // 让地址和大小选择与完整地址检查并行，避免 early_load 再串接一次地址选择。
+  wire       select_id;
+  reg        request_write;
+  reg [31:0] request_addr;
+  reg [2:0]  request_size;
+
+  assign select_id = (mem_state_q == MEM_IDLE) && !mem_is_op_c;
+
+  always @(*) begin
+    request_write = mem_write_q;
+    request_addr  = mem_addr_q;
+    request_size  = mem_size_q;
+
+    if (select_id) begin
+      request_write = 1'b0;
+      request_addr  = id_addr_i;
+      request_size  = id_size_i;
+    end else if (fast_first) begin
+      request_write = mem_is_store_c;
+      request_addr  = mem_addr_c;
+      request_size  = mem_size_c;
+    end
+  end
+
   assign lsu2bus_req_valid_o = rst_ni && (lsu2bus_fast_o || (mem_state_q == MEM_REQ));
-  assign lsu2bus_req_write_o = fast_first ? mem_is_store_c : mem_write_q;
-  assign lsu2bus_req_addr_o  = fast_first ? mem_addr_c     : mem_addr_q;
-  assign lsu2bus_req_size_o  = fast_first ? mem_size_c     : mem_size_q;
-  assign lsu2bus_req_wdata_o = fast_first ? mem_wdata_c    : mem_wdata_q;
+  assign lsu2bus_req_write_o = request_write;
+  assign lsu2bus_req_addr_o  = request_addr;
+  assign lsu2bus_req_size_o  = request_size;
+  assign lsu2bus_req_wdata_o = fast_first ? mem_wdata_c : mem_wdata_q;
 
   // G. RAM 写握手同时返回成功。RAM 读在下一沿消费，慢路仍等真实响应。
   assign fast_store          = lsu2bus_fast_o && lsu2bus_req_write_o;
@@ -832,6 +887,14 @@ end
       mem_addr_q  <= 32'd0;
       mem_write_q <= 1'b0;
       mem_size_q  <= 3'd0;
+    end else if (early_load) begin
+      // 本沿仍是老指令退休。记录年轻 Load 的身份，下一沿才允许它写回。
+      mem_op_q    <= id_op_i;
+      mem_rd_q    <= id_rd_i;
+      mem_pc_q    <= id_pc_i;
+      mem_addr_q  <= id_addr_i;
+      mem_write_q <= 1'b0;
+      mem_size_q  <= id_size_i;
     end else if (mem_start) begin
       mem_op_q    <= op_ex_i;
       mem_rd_q    <= rd_addr_ex_i;

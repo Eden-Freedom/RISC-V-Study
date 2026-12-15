@@ -95,6 +95,7 @@ module tb_bht_p32;
         .bus2if_rsp_data_i     (32'h0000_0463),
         .bus2if_rsp_err_i      (1'b0),
         .if2bus_rsp_ready_o    (),
+        .clean_response_o      (),
         .valid_fetch_o         (),
         .ready_fetch_i         (1'b1),
         .pc_fetch_o            (),

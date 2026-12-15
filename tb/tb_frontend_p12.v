@@ -109,6 +109,7 @@ module tb_frontend_p12;
         .bus2if_rsp_data_i      (32'h0000_0013),
         .bus2if_rsp_err_i       (reply_error),
         .if2bus_rsp_ready_o     (take_reply),
+        .clean_response_o       (),
         .valid_fetch_o          (decoded),
         .ready_fetch_i          (can_decode),
         .pc_fetch_o             (decoded_pc),

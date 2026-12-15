@@ -9,7 +9,7 @@ module fetch (
     input  wire        train_valid_i,  // 本沿正常退休的条件分支
     input  wire [5:0]  train_index_i,  // 退休分支 PC 的 [7:2]
     input  wire        train_taken_i,  // 真实方向，1 为跳转
-    
+
     output wire        if2bus_req_valid_o,
     output wire [31:0] if2bus_req_addr_o,
     input  wire        bus2if_req_ready_i,
@@ -17,6 +17,8 @@ module fetch (
     input  wire [31:0] bus2if_rsp_data_i,
     input  wire        bus2if_rsp_err_i,
     output wire        if2bus_rsp_ready_o,
+
+    output wire        clean_response_o,  // 无错且未被旧重定向丢弃的同步响应
 
     output wire        valid_fetch_o,
     input  wire        ready_fetch_i,
@@ -44,6 +46,9 @@ module fetch (
     assign req_fire    = request_valid_q && bus2if_req_ready_i;
     assign req_blocked = request_valid_q && !bus2if_req_ready_i;
     assign rsp_fire    = bus2if_rsp_valid_i && if2bus_rsp_ready_o;
+
+    // 只检查同步返回的标签与错误。当前 EX 能否让 ID 前进，由 EX 单独判断。
+    assign clean_response_o = bus2if_rsp_valid_i && !bus2if_rsp_err_i && !discard_rsp_q;    
 
     // 2. 直接把同步读输出送往 ID。旧路径连同错误标志一起作废。
     assign valid_fetch_o      = rst_ni && bus2if_rsp_valid_i &&

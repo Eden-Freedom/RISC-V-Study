@@ -1,5 +1,5 @@
 # vsim -c work.tb_coremark_perf -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 10:47:42 on Dec 15,2026
+# Start time: 11:32:29 on Dec 15,2026
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
@@ -21,7 +21,7 @@
 #  run -all
 # UART 2K performance run parameters for coremark.
 # UART CoreMark Size    : 666
-# UART Total ticks      : 21596
+# UART Total ticks      : 20083
 # UART Total time (secs): 0
 # UART ERROR! Must execute for at least 10 secs for a valid result!
 # UART Iterations       : 3
@@ -34,22 +34,25 @@
 # UART [0]crcstate      : 0x8e3a
 # UART [0]crcfinal      : 0x2e87
 # UART Errors detected
-# P0 cycles=1079795 retired=843275 ticks=21596 delta=-5
-# P0 load_wait=179618 store_wait=0 div_wait=0
+# P4 next_raw=50068 independent_alu=37505 dual_write=37505 same_rd=0
+# P4 prior_alu=38115 base_raw=17748 held=0 eligible=20367 early=75615 normal=103996
+# P4 branch=55248 bubble=6287 after_load=69662 after_store=6111 other=4188
+# P0 cycles=1004180 retired=843275 ticks=20083 delta=30
+# P0 load_wait=104003 store_wait=0 div_wait=0
 # P0 recovery=56902 if_empty=0 other=0
 # P0 other_ex=0 other_id=0 other_fetch=0
 # P0 loads=179612 stores=42682 load_use=50068
 # P0 branches=159216 taken=74424 redirects=28451
-# P0 requests=900177 responses=900177 blocked=179618
-# P0 CPI=1.280478 estimate=2.778305
+# P0 requests=900177 responses=900177 blocked=104003
+# P0 CPI=1.190810 estimate=2.987512
 # P31 jal=8829 jalr=7636 back_T=47193 back_N=15136 front_T=27231 front_N=69656
 # P31 redirects J=0 JR=7636 B=20815 recovery J=0 JR=15272 B=41630
 # P32 wins=29993 losses=8441 both_wrong=12374 both_right=108408 targets=73987
 # PASS: P0 SHORT PROFILE ONLY
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv(500)
-#    Time: 78175710 ns  Iteration: 1  Instance: /tb_coremark_perf
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 500
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 500
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv(607)
+#    Time: 76655550 ns  Iteration: 1  Instance: /tb_coremark_perf
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 607
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 607
 #  quit -f
-# End time: 10:47:52 on Dec 15,2026, Elapsed time: 0:00:10
+# End time: 11:32:41 on Dec 15,2026, Elapsed time: 0:00:12
 # Errors: 0, Warnings: 0

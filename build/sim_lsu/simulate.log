@@ -1,5 +1,5 @@
 # vsim -c work.tb_lsu_p22 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 10:47:33 on Dec 15,2026
+# Start time: 11:32:25 on Dec 15,2026
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
@@ -18,10 +18,10 @@
 # onfinish stop
 #  run -all
 # PASS: P22 LSU R=10 W=9 blocked=2 slow=10/10 traps=8 mret=8 reset_tail=1
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_lsu_p22.v(411)
-#    Time: 7890 ns  Iteration: 1  Instance: /tb_lsu_p22
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_lsu_p22.v line 411
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_lsu_p22.v line 411
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_lsu_p22.v(433)
+#    Time: 7870 ns  Iteration: 1  Instance: /tb_lsu_p22
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_lsu_p22.v line 433
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_lsu_p22.v line 433
 #  quit -f
-# End time: 10:47:35 on Dec 15,2026, Elapsed time: 0:00:02
+# End time: 11:32:27 on Dec 15,2026, Elapsed time: 0:00:02
 # Errors: 0, Warnings: 0

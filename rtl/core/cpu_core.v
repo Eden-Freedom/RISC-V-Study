@@ -144,6 +144,8 @@ module cpu_core(
   //旁路，解决数据冒险
   wire [31:0] rs1_data_forward;  //id_ex输入
   wire [31:0] rs2_data_forward;  //id_ex输入
+
+  wire clean_response;  // 原始同步 ROM 响应，尚未应用 EX 当拍的重定向  
   // BHT 只接收正常退休的条件分支。纠错也要训练，中断和同步异常都不训练。
   wire taken_ex;
   wire train_branch;
@@ -164,6 +166,7 @@ module cpu_core(
       .bus2if_rsp_data_i(bus2if_rsp_data_i),
       .bus2if_rsp_err_i(bus2if_rsp_err_i),
       .if2bus_rsp_ready_o(if2bus_rsp_ready_o),
+      .clean_response_o(clean_response),
       .valid_fetch_o(valid_fetch),
       .ready_fetch_i(ready_ifid),
       .pc_fetch_o(pc_fetch),
@@ -257,6 +260,27 @@ module cpu_core(
       .illegal_idex_o(illegal_idex)
   );
 
+  // P4. 仅考虑直接到达的合法 Load。沿 N 读原寄存器堆，避免将 EX 结果串到 RAM。
+  // rs1 相关时由 EX 禁止提前读，原 rs1_data_forward 仍会给 ID/EX 保存新基址。
+  wire [31:0] id_offset;
+  wire [31:0] id_addr;
+  wire [2:0]  id_size;
+  wire        id_aligned;
+  wire        id_local_load;
+
+  // 本候选仅含 I 型 Load，直接符号扩展 12 位偏移，不经过多种立即数选择器。
+  assign id_offset = {{20{instr_ifid[31]}}, instr_ifid[31:20]};
+  assign id_addr   = rs1_data_reg + id_offset;
+  assign id_size   = {1'b0, instr_ifid[13:12]};
+
+  // LB/LBU 的低两位为 00，LH/LHU 为 01，LW 为 10。非法编码由译码器排除。
+  assign id_aligned = (id_size == 3'd0) ||
+                      ((id_size == 3'd1) && !id_addr[0]) ||
+                      ((id_size == 3'd2) && (id_addr[1:0] == 2'b00));
+
+  assign id_local_load = clean_response && ready_ifid && !illegal_decode &&
+                         (instr_ifid[6:0] == 7'b0000011) &&
+                         (id_addr[31:15] == 17'h02000) && id_aligned;
 
 ex ex_inst (
       .clk_i(clk_i),
@@ -265,6 +289,14 @@ ex ex_inst (
       .pc_ex_i(pc_idex),
       .pred_pc_ex_i(pred_pc_idex),
       .instr_ex_i(instr_idex),
+
+      .id_local_load_i (id_local_load),
+      .id_pc_i         (pc_ifid),
+      .id_addr_i       (id_addr),
+      .id_size_i       (id_size),
+      .id_op_i         (op_decode),
+      .id_rs1_i        (rs1_addr_decode),
+      .id_rd_i         (rd_addr_decode),
 
       .op_ex_i(op_idex),
 
