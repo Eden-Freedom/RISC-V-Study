@@ -144,15 +144,19 @@ module cpu_core(
   //旁路，解决数据冒险
   wire [31:0] rs1_data_forward;  //id_ex输入
   wire [31:0] rs2_data_forward;  //id_ex输入
+  // BHT 只接收正常退休的条件分支。纠错也要训练，中断和同步异常都不训练。
+  wire taken_ex;
+  wire train_branch;
 
-
-
-
+  assign train_branch = consume_ex && !trap_enter && (instr_idex[6:0] == 7'b1100011);
   fetch fetch_inst (
       .clk_i(clk_i),
       .rst_ni(rst_ni),
       .redirect_fetch_i(redirect_ex),
       .redirect_addr_fetch_i(redirect_addr_ex),
+      .train_valid_i  (train_branch),
+      .train_index_i  (pc_idex[7:2]),
+      .train_taken_i  (taken_ex),
       .if2bus_req_valid_o(if2bus_req_valid_o),
       .if2bus_req_addr_o(if2bus_req_addr_o),
       .bus2if_req_ready_i(bus2if_req_ready_i),
@@ -279,6 +283,8 @@ ex ex_inst (
       .we_ex_o(wb_we),
       .waddr_ex_o(wb_addr),
       .wdata_ex_o(wb_data),
+
+      .taken_ex_o(taken_ex),
 
       .redirect_ex_o(redirect_ex),
       .redirect_addr_ex_o(redirect_addr_ex),

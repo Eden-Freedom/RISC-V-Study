@@ -36,7 +36,7 @@ module tb_branch_p31;
 
     // C. 测试程序。ROM 下标为字，注释中的链接、偏移和目标均为字节。
     initial begin : program_image
-        dut.fabric.u_rom.u_rom.u_mem.mem[0]  = 32'h1000_00b7;  // lui x1,0x10000，RAM 基址
+        dut.fabric.u_rom.u_rom.u_mem.mem[0]  = 32'h1540_006f;  // jal x0,+340，到第 85 字
         dut.fabric.u_rom.u_rom.u_mem.mem[1]  = 32'h1000_0813;  // addi x16,x0,256
         dut.fabric.u_rom.u_rom.u_mem.mem[2]  = 32'h3058_1073;  // csrw mtvec,x16
         dut.fabric.u_rom.u_rom.u_mem.mem[3]  = 32'h8000_0893;  // addi x17,x0,-2048
@@ -97,6 +97,15 @@ module tb_branch_p31;
         dut.fabric.u_rom.u_rom.u_mem.mem[68] = 32'h341b_9073;  // csrw mepc,x23
         dut.fabric.u_rom.u_rom.u_mem.mem[69] = 32'h3020_0073;  // mret
         dut.fabric.u_rom.u_rom.u_mem.mem[70] = 32'h3020_0073;  // mret
+        // 相隔 64 字的 B 指令共享表项。用真实退休提前训练原程序需要的六个回跳。
+        dut.fabric.u_rom.u_rom.u_mem.mem[85]  = 32'h1000_00b7;  // 原第 0 字，初始化 x1
+        dut.fabric.u_rom.u_rom.u_mem.mem[86]  = 32'h0000_0263;  // beq x0,x0,+4，索引 22
+        dut.fabric.u_rom.u_rom.u_mem.mem[87]  = 32'h0000_0c63;  // beq x0,x0,+24，索引 23
+        dut.fabric.u_rom.u_rom.u_mem.mem[93]  = 32'h0200_0063;  // beq x0,x0,+32，索引 29
+        dut.fabric.u_rom.u_rom.u_mem.mem[101] = 32'h0000_0a63;  // beq x0,x0,+20，索引 37
+        dut.fabric.u_rom.u_rom.u_mem.mem[106] = 32'h0000_0263;  // beq x0,x0,+4，索引 42
+        dut.fabric.u_rom.u_rom.u_mem.mem[107] = 32'h0000_0263;  // beq x0,x0,+4，索引 43
+        dut.fabric.u_rom.u_rom.u_mem.mem[108] = 32'he55f_f06f;  // jal x0,-428，回到第 1 字
     end
 
     // D. 下降沿施加背压。第一次卡住正确 JAL，第二次卡住应当作废的年轻 JAL。
@@ -320,6 +329,15 @@ module tb_branch_p31;
         release dut.image_valid;
 
         step(0);
+        // 先执行预热段。每个 BEQ 都实际跳，+4 的两条即使无纠错也必须训练。
+        step(85);
+        control(86, 348, 348);
+        control(87, 352, 372);
+        control(93, 376, 404);
+        control(101, 408, 424);
+        control(106, 428, 428);
+        control(107, 432, 432);
+        control(108, 4, 4);
         step(1);
         step(2);
         step(3);

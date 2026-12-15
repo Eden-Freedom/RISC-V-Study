@@ -45,7 +45,7 @@ module ex (
     output reg        we_ex_o,
     output reg [ 4:0] waddr_ex_o,
     output reg [31:0] wdata_ex_o,
-
+    output wire       taken_ex_o,  // 实际是否跳转，高有效，与纠错信号分开
     output reg        redirect_ex_o, // 跳转、异常、中断和MRET共用的重定向事件
     output reg [31:0] redirect_addr_ex_o, // 重定向的完整目标字节地址
     output reg        flush_ex_o, // 清除IF/ID和ID/EX中的年轻指令
@@ -105,6 +105,8 @@ module ex (
 
   assign is_link       = (op_ex_i == `CPU_OP_JAL) || (op_ex_i == `CPU_OP_JALR);
   assign sequential_pc = pc_ex_i + 32'd4;
+  // 方向真值从原比较器直接送出。只有顶层判定正常退休的 B 指令才会训练。
+  assign taken_ex_o = control_taken;
 
   always @(*) begin
     case (op_ex_i)

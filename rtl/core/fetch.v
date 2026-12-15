@@ -6,6 +6,10 @@ module fetch (
     input  wire        redirect_fetch_i,
     input  wire [31:0] redirect_addr_fetch_i,
 
+    input  wire        train_valid_i,  // 本沿正常退休的条件分支
+    input  wire [5:0]  train_index_i,  // 退休分支 PC 的 [7:2]
+    input  wire        train_taken_i,  // 真实方向，1 为跳转
+    
     output wire        if2bus_req_valid_o,
     output wire [31:0] if2bus_req_addr_o,
     input  wire        bus2if_req_ready_i,
@@ -48,13 +52,48 @@ module fetch (
     assign instr_fetch_o      = bus2if_rsp_data_i;
     assign fault_fetch_o      = valid_fetch_o && bus2if_rsp_err_i;
     assign fault_addr_fetch_o = response_pc_q;
+    // 2a. 64 个两位饱和计数器。00 强不跳，01 弱不跳，10 弱跳，11 强跳。
+    // 高低位分别存成 64 位向量，读口和训练口均按字地址低 6 位寻址。
+    reg  [63:0] bht_high_q;
+    reg  [63:0] bht_low_q;
+    wire [5:0]  read_index;
+    wire [5:0]  train_index;
+    wire [1:0]  train_state;
+    reg  [1:0]  next_state;
+    wire        predict_taken;
 
+    assign read_index    = response_pc_q[7:2];
+    assign train_index   = train_index_i;
+    assign train_state   = {bht_high_q[train_index], bht_low_q[train_index]};
+    assign predict_taken = bht_high_q[read_index];
+
+    // 2b. 使用训练地址对应的当前值。实际跳则加一，不跳则减一，两端饱和。
+    always @(*) begin
+        case (train_state)
+            2'b00: next_state = train_taken_i ? 2'b01 : 2'b00;
+            2'b01: next_state = train_taken_i ? 2'b10 : 2'b00;
+            2'b10: next_state = train_taken_i ? 2'b11 : 2'b01;
+            2'b11: next_state = train_taken_i ? 2'b11 : 2'b10;
+            default: next_state = 2'b01;
+        endcase
+    end
+
+    // 2c. 同步复位到弱不跳。沿 N 查旧值，沿 N 后才看到新值，不向取指口旁路。
+    always @(posedge clk_i) begin
+        if (!rst_ni) begin
+            bht_high_q <= 64'd0;
+            bht_low_q  <= {64{1'b1}};
+        end else if (train_valid_i) begin
+            bht_high_q[train_index] <= next_state[1];
+            bht_low_q[train_index]  <= next_state[0];
+        end
+    end
     // 3a. 同步 ROM 输出进入 ID 时并行预译码。B、J 低位补零，最高位符号扩展。
     wire [31:0] inst;
     wire [31:0] b_offset;
     wire [31:0] j_offset;
     wire        is_jal;
-    wire        is_backward;
+    wire        is_branch;
     wire        use_target;
     wire [31:0] offset;
     wire [31:0] predicted_target;
@@ -63,14 +102,14 @@ module fetch (
     assign b_offset    = {{20{inst[31]}}, inst[7], inst[30:25], inst[11:8], 1'b0};
     assign j_offset    = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};
     assign is_jal      = (inst[6:0] == 7'b1101111);
-    assign is_backward = (inst[6:0] == 7'b1100011) && inst[31];
+    assign is_branch   = (inst[6:0] == 7'b1100011);
     assign offset      = is_jal ? j_offset : b_offset;
 
     // 3b. 地址只依赖同步返回和寄存状态。EX 同沿纠错由第 4、5 段作废旧请求。
     assign predicted_target = response_pc_q + offset;
     assign use_target       = bus2if_rsp_valid_i && !bus2if_rsp_err_i &&
                               !discard_rsp_q && !discard_req_q && !blocked_q &&
-                              (is_jal || is_backward);
+                              (is_jal || (is_branch && predict_taken));
 
     assign if2bus_req_addr_o = use_target ? predicted_target : request_pc_q;
     assign pred_pc_fetch_o   = if2bus_req_addr_o;

@@ -255,6 +255,17 @@ module tb_coremark_perf;
     longint unsigned lost_b     = 0;
     logic [6:0] last_redirect = 7'd0;
 
+    // G3. 用已随指令保存的下一 PC 还原预测。固定窗口要求分支目标有别于顺序地址。
+    wire [31:0] fall_pc          = dut.cpu.pc_idex + 32'd4;
+    wire [31:0] branch_target_pc = dut.cpu.pc_idex + dut.cpu.imm_idex;
+    wire        predicted_jump   = (dut.cpu.pred_pc_idex != fall_pc);
+
+    longint unsigned bht_wins      = 0;
+    longint unsigned bht_losses    = 0;
+    longint unsigned both_wrong    = 0;
+    longint unsigned both_right    = 0;
+    longint unsigned target_checks = 0;
+
     always @(posedge clk) begin : control_cost
         if (count_now && commit) begin
             if (opcode == 7'b1101111) begin
@@ -262,6 +273,27 @@ module tb_coremark_perf;
             end else if (opcode == 7'b1100111) begin
                 jalr_count <= jalr_count + 1;
             end else if (is_branch) begin
+                // 同一退休流同时计算静态和动态输赢，按 P3.1 符号位规则作对照。
+                if (branch_target_pc === fall_pc || $isunknown(dut.cpu.pred_pc_idex)) begin
+                    $fatal(1, "ambiguous direction in fixed image");
+                end
+                if (predicted_jump) begin
+                    if (dut.cpu.pred_pc_idex !== branch_target_pc) begin
+                        $fatal(1, "incorrect B target");
+                    end
+                    target_checks <= target_checks + 1;
+                end
+                if (dut.cpu.redirect_ex !== (predicted_jump != actual_taken)) begin
+                    $fatal(1, "incorrect B correction");
+                end
+
+                case ({inst[31] != actual_taken, predicted_jump != actual_taken})
+                    2'b10: bht_wins   <= bht_wins + 1;
+                    2'b01: bht_losses <= bht_losses + 1;
+                    2'b11: both_wrong <= both_wrong + 1;
+                    2'b00: both_right <= both_right + 1;
+                    default: $fatal(1, "unknown direction");
+                endcase
                 case ({inst[31], actual_taken})
                     2'b11: back_yes  <= back_yes + 1;
                     2'b10: back_no   <= back_no + 1;
@@ -398,6 +430,12 @@ module tb_coremark_perf;
                      jal_count, jalr_count, back_yes, back_no, front_yes, front_no);
             $display("P31 redirects J=%0d JR=%0d B=%0d recovery J=%0d JR=%0d B=%0d",
                      fix_j, fix_jr, fix_b, lost_j, lost_jr, lost_b);
+                     $display("P32 wins=%0d losses=%0d both_wrong=%0d both_right=%0d targets=%0d",
+                     bht_wins, bht_losses, both_wrong, both_right, target_checks);
+            if (branches != bht_wins + bht_losses + both_wrong + both_right ||
+                fix_b != bht_losses + both_wrong || front_yes + back_no != bht_wins + both_wrong) begin
+                $fatal(1, "direction accounting mismatch");
+            end
             if (taken != back_yes + front_yes || branches != taken + back_no + front_no ||
                 redirects != fix_j + fix_jr + fix_b || recovery != lost_j + lost_jr + lost_b) begin
                 $fatal(1, "control accounting mismatch");

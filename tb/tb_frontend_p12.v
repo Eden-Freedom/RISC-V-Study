@@ -55,7 +55,7 @@ module tb_frontend_p12;
         dut.fabric.u_rom.u_rom.u_mem.mem[2056] = 32'h0001_2023;
         dut.fabric.u_rom.u_rom.u_mem.mem[2057] = 32'h0000_0073;
 
-        // JALR 到 0xfffc。同拍年轻 JAL 预测越界，第一次末字则正确预测回跳。
+        // 老 JALR 冲掉年轻 JAL。第一次末字冷启动取顺序地址，也会遇到越界。
         dut.fabric.u_rom.u_rom.u_mem.mem[2058]  = 32'h0001_0437;  // lui  x8,0x10
         dut.fabric.u_rom.u_rom.u_mem.mem[2059]  = 32'hffc4_0413;  // addi x8,x8,-4
         dut.fabric.u_rom.u_rom.u_mem.mem[2060]  = 32'h0004_0067;  // jalr x0,0(x8)
@@ -99,6 +99,9 @@ module tb_frontend_p12;
         .rst_ni                 (probe_reset_n),
         .redirect_fetch_i       (probe_redirect),
         .redirect_addr_fetch_i  (probe_target),
+        .train_valid_i          (1'b0),
+        .train_index_i          (6'd0),
+        .train_taken_i          (1'b0),
         .if2bus_req_valid_o     (req),
         .if2bus_req_addr_o      (addr),
         .bus2if_req_ready_i     (grant),
@@ -237,27 +240,35 @@ module tb_frontend_p12;
                 end
             end
 
+            // 第一次越界来自年轻 JAL，打上丢弃标签。另一次来自末字的冷启动。
             if (dut.bus2if_rsp_valid && dut.bus2if_rsp_err && end_visits == 0) begin
-                if (dut.cpu.fetch_inst.discard_rsp_q !== 1'b1 ||
-                    dut.if2bus_rsp_ready !== 1'b1 || dut.cpu.valid_ifid !== 1'b0 ||
+                if (dut.if2bus_rsp_ready !== 1'b1 || dut.cpu.valid_ifid !== 1'b0 ||
                     dut.cpu.pc_fetch !== 32'h0001_0000) begin
                     $fatal(1, "wrong-path fault was not flushed");
+                end
+                if (fault_drops == 0) begin
+                    if (dut.cpu.fetch_inst.discard_rsp_q !== 1'b1 || retire !== 1'b0) begin
+                        $fatal(1, "JAL stale fault");
+                    end
+                end else if (retire !== 1'b1 || pc !== 32'h0000_fffc ||
+                             dut.cpu.fetch_inst.discard_rsp_q !== 1'b0) begin
+                    $fatal(1, "cold BNE fault");
                 end
                 fault_drops = fault_drops + 1;
             end
 
-            // 两次末字都预测回跳。第一次命中，第二次纠正到真实越界地址。
+            // 首次 01 猜不跳但实际回跳，第二次 10 猜回跳但实际退出。
             if (retire && pc == 32'h0000_fffc) begin
-                if (dut.cpu.pred_pc_idex !== 32'h0000_fff8 ||
-                    dut.cpu.redirect_ex !== (end_visits == 1)) begin
-                    $fatal(1, "last branch prediction");
+                if (dut.cpu.redirect_ex !== 1'b1 || dut.cpu.valid_ifid !== 1'b0) begin
+                    $fatal(1, "last branch correction");
                 end
                 if (end_visits == 0) begin
-                    if (dut.cpu.valid_ifid !== 1'b1 || dut.cpu.pc_ifid !== 32'h0000_fff8) begin
-                        $fatal(1, "missing predicted instruction");
+                    if (dut.cpu.pred_pc_idex !== 32'h0001_0000 ||
+                        dut.cpu.redirect_addr_ex !== 32'h0000_fff8 || fault_drops != 2) begin
+                        $fatal(1, "cold branch mismatch");
                     end
-                end else if (dut.cpu.redirect_addr_ex !== 32'h0001_0000 ||
-                             dut.cpu.valid_ifid !== 1'b0) begin
+                end else if (dut.cpu.pred_pc_idex !== 32'h0000_fff8 ||
+                             dut.cpu.redirect_addr_ex !== 32'h0001_0000) begin
                     $fatal(1, "missing fall-through correction");
                 end
             end
@@ -328,7 +339,7 @@ module tb_frontend_p12;
                 end
 
                 if (!probe_done || ram_writes != 1 || held_cycles == 0 ||
-                    div_cycles == 0 || fault_drops != 1 ||
+                div_cycles == 0 || fault_drops != 2 ||
                     dut.fabric.u_ram.u_ram.u_mem.mem[0] !== 32'd1024) begin
                     $fatal(1, "missing coverage or RAM corrupted");
                 end
