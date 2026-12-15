@@ -9,12 +9,14 @@ module if_id (
     input  wire        flush_ifid_i,
 
     input  wire [31:0] pc_ifid_i,
+    input  wire [31:0] pred_pc_ifid_i,
     input  wire [31:0] instr_ifid_i,
     input  wire        fault_ifid_i,
     input  wire [31:0] fault_addr_ifid_i,
 
     output wire        valid_ifid_o,
     output reg  [31:0] pc_ifid_o,
+    output reg  [31:0] pred_pc_ifid_o,
     output reg  [31:0] instr_ifid_o,
     output reg         fault_ifid_o,
     output reg  [31:0] fault_addr_ifid_o
@@ -22,6 +24,7 @@ module if_id (
     // 1. 单项暂存。正常时旁路，只有 ID 接不走时才把整条记录存下。
     reg         held_q;
     reg  [31:0] held_pc_q;
+    reg  [31:0] held_pred_pc_q;  // 只在 held_q 为 1 时使用
     reg  [31:0] held_instr_q;
     reg         held_fault_q;
     reg  [31:0] held_fault_addr_q;
@@ -48,6 +51,7 @@ module if_id (
     always @(posedge clk_i) begin
         if (save_item) begin
             held_pc_q         <= pc_ifid_i;
+            held_pred_pc_q    <= pred_pc_ifid_i;
             held_instr_q      <= instr_ifid_i;
             held_fault_q      <= fault_ifid_i;
             held_fault_addr_q <= fault_addr_ifid_i;
@@ -57,12 +61,14 @@ module if_id (
     // 4. ID 数据选择。没有暂存项时直接译码 ROM 的同步输出。
     always @(*) begin
         pc_ifid_o         = pc_ifid_i;
+        pred_pc_ifid_o    = pred_pc_ifid_i;
         instr_ifid_o      = instr_ifid_i;
         fault_ifid_o      = fault_ifid_i;
         fault_addr_ifid_o = fault_addr_ifid_i;
 
         if (held_q) begin
             pc_ifid_o         = held_pc_q;
+            pred_pc_ifid_o    = held_pred_pc_q;
             instr_ifid_o      = held_instr_q;
             fault_ifid_o      = held_fault_q;
             fault_addr_ifid_o = held_fault_addr_q;

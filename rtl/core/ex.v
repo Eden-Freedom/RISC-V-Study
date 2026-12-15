@@ -32,6 +32,7 @@ module ex (
     input wire [31:0] fault_addr_ex_i,
 
     input wire [31:0] pc_ex_i,
+    input wire [31:0] pred_pc_ex_i,  // 随当前 EX 指令保存的预测后继
     input wire [31:0] instr_ex_i, // 当前EX指令的原始32位编码，用于非法指令mtval
     input wire [31:0] rs1_data_ex_i,
     input wire [31:0] rs2_data_ex_i,
@@ -96,7 +97,39 @@ module ex (
   wire [31:0] branch_target = pc_ex_i + imm_ex_i; // 条件分支目标
   wire [31:0] jal_target = pc_ex_i + imm_ex_i; // JAL目标
   wire [31:0] jalr_target = (rs1_data_ex_i + imm_ex_i) & 32'hFFFFFFFE; // JALR先清bit0
+  // 控制流真值。两个操作数已在进入 ID/EX 的沿选好旁路。
+  wire        is_link;
+  wire [31:0] sequential_pc;
+  reg         control_taken;
+  reg  [31:0] actual_next_pc;
 
+  assign is_link       = (op_ex_i == `CPU_OP_JAL) || (op_ex_i == `CPU_OP_JALR);
+  assign sequential_pc = pc_ex_i + 32'd4;
+
+  always @(*) begin
+    case (op_ex_i)
+      `CPU_OP_BEQ:  control_taken = (rs1_data_ex_i == rs2_data_ex_i);
+      `CPU_OP_BNE:  control_taken = (rs1_data_ex_i != rs2_data_ex_i);
+      `CPU_OP_BLT:  control_taken = ($signed(rs1_data_ex_i) <  $signed(rs2_data_ex_i));
+      `CPU_OP_BGE:  control_taken = ($signed(rs1_data_ex_i) >= $signed(rs2_data_ex_i));
+      `CPU_OP_BLTU: control_taken = (rs1_data_ex_i <  rs2_data_ex_i);
+      `CPU_OP_BGEU: control_taken = (rs1_data_ex_i >= rs2_data_ex_i);
+      `CPU_OP_JAL, `CPU_OP_JALR: control_taken = 1'b1;
+      default: control_taken = 1'b0;
+    endcase
+  end
+
+  // 普通指令和未跳分支顺序前进。陷入与 MRET 另由体系 PC 寄存器优先处理。
+  always @(*) begin
+    actual_next_pc = sequential_pc;
+    if (control_taken) begin
+      case (op_ex_i)
+        `CPU_OP_JAL:  actual_next_pc = jal_target;
+        `CPU_OP_JALR: actual_next_pc = jalr_target;
+        default:      actual_next_pc = branch_target;
+      endcase
+    end
+  end
 
     // CSR操作类别由译码后的op确定，访问地址来自同一条ID/EX指令。
   reg csr_is_op_c; // 当前是否为六种CSR指令之一
@@ -444,182 +477,30 @@ module ex (
       end
 
 
-      `CPU_OP_BEQ: begin
-        if (rs1_data_ex_i == rs2_data_ex_i) begin
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = branch_target;
-          flush_ex_o    = 1'b1;
-        end
-        else begin
-          redirect_ex_o = 1'b0;
-          redirect_addr_ex_o = 32'h0;
-          flush_ex_o    = 1'b0;
-        end
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && branch_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
-      `CPU_OP_BNE: begin
-        if (rs1_data_ex_i != rs2_data_ex_i) begin
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = branch_target;
-          flush_ex_o    = 1'b1;
-        end
-        else begin
-          redirect_ex_o = 1'b0;
-          redirect_addr_ex_o = 32'h0;
-          flush_ex_o    = 1'b0;
-        end
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && branch_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
-      `CPU_OP_BLT: begin
-        if ($signed(rs1_data_ex_i) < $signed(rs2_data_ex_i)) begin
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = branch_target;
-          flush_ex_o    = 1'b1;
-        end
-        else begin
-          redirect_ex_o = 1'b0;
-          redirect_addr_ex_o = 32'h0;
-          flush_ex_o    = 1'b0;
-        end
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && branch_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
-      `CPU_OP_BGE: begin
-        if ($signed(rs1_data_ex_i) >= $signed(rs2_data_ex_i)) begin
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = branch_target;
-          flush_ex_o    = 1'b1;
-        end
-        else begin
-          redirect_ex_o = 1'b0;
-          redirect_addr_ex_o = 32'h0;
-          flush_ex_o    = 1'b0;
-        end
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && branch_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
-      `CPU_OP_BLTU: begin
-        if ($unsigned(rs1_data_ex_i) < $unsigned(rs2_data_ex_i)) begin
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = branch_target;
-          flush_ex_o    = 1'b1;
-        end
-        else begin
-          redirect_ex_o = 1'b0;
-          redirect_addr_ex_o = 32'h0;
-          flush_ex_o    = 1'b0;
-        end
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && branch_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
-      `CPU_OP_BGEU: begin
-        if ($unsigned(rs1_data_ex_i) >= $unsigned(rs2_data_ex_i)) begin
-          redirect_ex_o = 1'b1;
-          redirect_addr_ex_o = branch_target;
-          flush_ex_o    = 1'b1;
-        end
-        else begin
-          redirect_ex_o = 1'b0;
-          redirect_addr_ex_o = 32'h0;
-          flush_ex_o    = 1'b0;
-        end
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && branch_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
+      // 分支与跳转只在本条有效、没有更高优先级事件时到达这里。
+      `CPU_OP_BEQ, `CPU_OP_BNE, `CPU_OP_BLT, `CPU_OP_BGE,
+      `CPU_OP_BLTU, `CPU_OP_BGEU, `CPU_OP_JAL, `CPU_OP_JALR: begin
+        if (control_taken && (actual_next_pc[1:0] != 2'b00)) begin
+          // 实际跳到非字对齐地址时，在本条陷入。沿用默认禁止写回。
+          trap_enter_ex_o    = 1'b1;
+          trap_cause_ex_o    = 32'd0;
+          trap_pc_ex_o       = pc_ex_i;
+          redirect_ex_o      = 1'b1;
+          redirect_addr_ex_o = mtvec_ex_i;
+          flush_ex_o         = 1'b1;
+        end else begin
+          // 链接写回与纠错独立。目标指令在 ID 可同拍取得旁路值。
+          if (is_link) begin
+            we_ex_o    = 1'b1;
+            waddr_ex_o = rd_addr_ex_i;
+            wdata_ex_o = sequential_pc;
+          end
 
-
-      `CPU_OP_JAL: begin
-        we_ex_o          = 1'b1;
-        waddr_ex_o        = rd_addr_ex_i;
-        wdata_ex_o        = pc_ex_i + 32'h00000004;
-        redirect_ex_o = 1'b1;
-        redirect_addr_ex_o = jal_target;
-        flush_ex_o    = 1'b1;
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && jal_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
-        end
-      end
-      `CPU_OP_JALR: begin
-        we_ex_o          = 1'b1;
-        waddr_ex_o        = rd_addr_ex_i;
-        wdata_ex_o        = pc_ex_i + 32'h00000004;
-        redirect_ex_o = 1'b1;
-        redirect_addr_ex_o = jalr_target;
-        flush_ex_o    = 1'b1;
-        // 只检查实际发生的跳转；异常时撤销链接寄存器写回。
-        if (redirect_ex_o && jalr_target[1:0] != 2'b00) begin
-          we_ex_o = 1'b0; // JAL/JALR失败时不写rd
-          waddr_ex_o = 5'd0;
-          wdata_ex_o = 32'd0;
-          trap_enter_ex_o = 1'b1; // 本条跳转指令产生同步异常
-          trap_cause_ex_o = 32'd0; // 指令地址未对齐
-          trap_pc_ex_o = pc_ex_i; // 保存跳转指令PC，不是错误目标
-          redirect_addr_ex_o = mtvec_ex_i; // 改跳异常入口
-          flush_ex_o = 1'b1; // 清除年轻指令
+          if (actual_next_pc != pred_pc_ex_i) begin
+            redirect_ex_o      = 1'b1;
+            redirect_addr_ex_o = actual_next_pc;
+            flush_ex_o         = 1'b1;
+          end
         end
       end
 
@@ -847,7 +728,11 @@ end
     end else if (trap_enter_ex_o) begin
       arch_next_pc_q <= mtvec_ex_i;
     end else if (consume_ex_o) begin
-      arch_next_pc_q <= redirect_ex_o ? redirect_addr_ex_o : pc_ex_i + 32'd4;
+      if (trap_return_ex_o) begin
+        arch_next_pc_q <= mepc_ex_i;
+      end else begin
+        arch_next_pc_q <= actual_next_pc;
+      end
     end
   end
 

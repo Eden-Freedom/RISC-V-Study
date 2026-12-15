@@ -28,6 +28,7 @@ module id_ex(
     input wire consume_idex_i,
     output wire ready_idex_o,
     input wire [31:0] pc_idex_i,
+    input wire [31:0] pred_pc_idex_i,
     input wire [31:0] instr_idex_i, // 原始指令，与PC一起传递和保持
     input wire fault_idex_i,
     input wire [31:0] fault_addr_idex_i,
@@ -45,6 +46,7 @@ module id_ex(
 
     output reg valid_idex_o,
     output reg [31:0] pc_idex_o,
+    output reg [31:0] pred_pc_idex_o,
     output reg [31:0] instr_idex_o, // 原始指令，与PC一起传递和保持
     output reg fault_idex_o,
     output reg [31:0] fault_addr_idex_o,
@@ -65,6 +67,7 @@ module id_ex(
         if (!rst_ni || flush_idex_i) begin
             valid_idex_o <= 1'd0;
             pc_idex_o <= 32'd0;
+            pred_pc_idex_o <= 32'd0;
             instr_idex_o <= 32'd0; // 复位或清流水时清除原始指令
             fault_idex_o <= 1'd0;
             fault_addr_idex_o <= 32'd0;
@@ -80,6 +83,7 @@ module id_ex(
             valid_idex_o <= valid_idex_i;
             if (valid_idex_i) begin
                 pc_idex_o <= pc_idex_i;
+                pred_pc_idex_o <= pred_pc_idex_i;  // 接收沿随指令锁存，暂停时保持
                 instr_idex_o <= instr_idex_i; // 仅在接收有效指令时更新；等待时保持
                 fault_idex_o <= fault_idex_i;
                 fault_addr_idex_o <= fault_addr_idex_i;

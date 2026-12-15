@@ -17,6 +17,7 @@ module fetch (
     output wire        valid_fetch_o,
     input  wire        ready_fetch_i,
     output wire [31:0] pc_fetch_o,
+    output wire [31:0] pred_pc_fetch_o,  // 本条的预测后继字节地址
     output wire [31:0] instr_fetch_o,
     output wire        fault_fetch_o,
     output wire [31:0] fault_addr_fetch_o
@@ -28,15 +29,12 @@ module fetch (
     reg         discard_req_q;
     reg         discard_rsp_q;
     reg  [31:0] target_q;
-    reg         wait_jal_q;
+    reg         blocked_q;  // 上一沿请求受阻，高有效
 
     wire        req_fire;
     wire        rsp_fire;
     wire        req_blocked;
-    wire        jal_received;
-
     assign if2bus_req_valid_o = request_valid_q;
-    assign if2bus_req_addr_o  = request_pc_q;
     assign if2bus_rsp_ready_o = ready_fetch_i || discard_rsp_q;
 
     assign req_fire    = request_valid_q && bus2if_req_ready_i;
@@ -51,30 +49,40 @@ module fetch (
     assign fault_fetch_o      = valid_fetch_o && bus2if_rsp_err_i;
     assign fault_addr_fetch_o = response_pc_q;
 
-    // JAL 必定改变控制流。已送出的顺序请求仍须握手，此后等 EX 给真实目标。
-    // 不在 IF 计算跳转目标，也不改变 JAL 的异常和写回语义。
-    assign jal_received = valid_fetch_o && ready_fetch_i &&
-                          !bus2if_rsp_err_i &&
-                          (bus2if_rsp_data_i[6:0] == 7'b1101111);
+    // 3a. 同步 ROM 输出进入 ID 时并行预译码。B、J 低位补零，最高位符号扩展。
+    wire [31:0] inst;
+    wire [31:0] b_offset;
+    wire [31:0] j_offset;
+    wire        is_jal;
+    wire        is_backward;
+    wire        use_target;
+    wire [31:0] offset;
+    wire [31:0] predicted_target;
 
-    // 3. 驱动请求有效与 JAL 等待位。请求一旦被挡住，绝不能撤回。
+    assign inst        = bus2if_rsp_data_i;
+    assign b_offset    = {{20{inst[31]}}, inst[7], inst[30:25], inst[11:8], 1'b0};
+    assign j_offset    = {{12{inst[31]}}, inst[19:12], inst[20], inst[30:21], 1'b0};
+    assign is_jal      = (inst[6:0] == 7'b1101111);
+    assign is_backward = (inst[6:0] == 7'b1100011) && inst[31];
+    assign offset      = is_jal ? j_offset : b_offset;
+
+    // 3b. 地址只依赖同步返回和寄存状态。EX 同沿纠错由第 4、5 段作废旧请求。
+    assign predicted_target = response_pc_q + offset;
+    assign use_target       = bus2if_rsp_valid_i && !bus2if_rsp_err_i &&
+                              !discard_rsp_q && !discard_req_q && !blocked_q &&
+                              (is_jal || is_backward);
+
+    assign if2bus_req_addr_o = use_target ? predicted_target : request_pc_q;
+    assign pred_pc_fetch_o   = if2bus_req_addr_o;
+
+    // 3c. 复位释放后的第一沿启动请求。受阻的下一拍禁用组合改址。
     always @(posedge clk_i) begin
         if (!rst_ni) begin
             request_valid_q <= 1'b0;
-            wait_jal_q      <= 1'b0;
-        end else if (redirect_fetch_i) begin
-            request_valid_q <= 1'b1;
-            wait_jal_q      <= 1'b0;
+            blocked_q       <= 1'b0;
         end else begin
-            if (jal_received) begin
-                wait_jal_q <= 1'b1;
-            end
-
-            if (req_blocked) begin
-                request_valid_q <= 1'b1;
-            end else begin
-                request_valid_q <= !(wait_jal_q || jal_received);
-            end
+            request_valid_q <= 1'b1;
+            blocked_q       <= req_blocked;
         end
     end
 
@@ -86,18 +94,22 @@ module fetch (
             discard_req_q <= 1'b0;
         end else if (redirect_fetch_i) begin
             if (req_blocked) begin
+                request_pc_q  <= if2bus_req_addr_o;
                 target_q      <= redirect_addr_fetch_i;
                 discard_req_q <= 1'b1;
             end else begin
                 request_pc_q  <= redirect_addr_fetch_i;
                 discard_req_q <= 1'b0;
             end
+        end else if (req_blocked) begin
+            // 当前响应可能已经交付，沿后仍须给出同一个请求。
+            request_pc_q <= if2bus_req_addr_o;
         end else if (req_fire) begin
             if (discard_req_q) begin
                 request_pc_q  <= target_q;
                 discard_req_q <= 1'b0;
             end else begin
-                request_pc_q <= request_pc_q + 32'd4;
+                request_pc_q <= if2bus_req_addr_o + 32'd4;
             end
         end
     end
@@ -108,7 +120,7 @@ module fetch (
             response_pc_q <= 32'd0;
             discard_rsp_q <= 1'b0;
         end else if (req_fire) begin
-            response_pc_q <= request_pc_q;
+            response_pc_q <= if2bus_req_addr_o;
             discard_rsp_q <= redirect_fetch_i || discard_req_q;
         end else if (rsp_fire) begin
             discard_rsp_q <= 1'b0;

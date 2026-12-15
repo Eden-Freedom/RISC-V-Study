@@ -1,0 +1,45 @@
+# vsim -c work.tb_branch_p31 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
+# Start time: 10:13:39 on Dec 15,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# //  ModelSim SE-64 2020.4 Oct 13 2020
+# //
+# //  Copyright 1991-2020 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  ModelSim SE-64 and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading work.tb_branch_p31(fast)
+# onfinish stop
+#  run -all
+# P31 pc=00000024 pred=00000028 next=00000030 fix=1
+# P31 pc=00000030 pred=0000003c next=0000003c fix=0
+# P31 pc=00000044 pred=00000048 next=00000050 fix=1
+# P31 pc=00000058 pred=00000054 next=00000054 fix=0
+# P31 mepc=00000054 cause=8000000b mtval=00000000
+# P31 pc=00000058 pred=00000054 next=0000005c fix=1
+# P31 pc=0000005c pred=0000004c next=00000060 fix=1
+# P31 pc=00000064 pred=00000070 next=00000070 fix=0
+# P31 mepc=00000070 cause=8000000b mtval=00000000
+# P31 pc=00000074 pred=00000072 next=00000078 fix=1
+# P31 mepc=00000078 cause=00000000 mtval=0000007a
+# P31 mepc=00000080 cause=00000000 mtval=00000082
+# P31 mepc=00000084 cause=00000000 mtval=00000086
+# P31 pc=00000088 pred=0000008c next=00000094 fix=1
+# P31 pc=00000094 pred=00000028 next=00000098 fix=1
+# P31 pc=0000009c pred=000000a8 next=000000a8 fix=0
+# P31 pc=000000a8 pred=000000a0 next=000000ac fix=1
+# P31 pc=000000ac pred=000000a4 next=000000b0 fix=1
+# PASS: P31 control retired=57 R=3 W=2 blocked=4 held=1 drops=2 traps=5 mret=5
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_branch_p31.v(383)
+#    Time: 5720 ns  Iteration: 1  Instance: /tb_branch_p31
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_branch_p31.v line 383
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_branch_p31.v line 383
+#  quit -f
+# End time: 10:13:41 on Dec 15,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 0

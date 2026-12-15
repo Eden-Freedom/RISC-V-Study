@@ -1,5 +1,5 @@
 # vsim -c work.tb_board_boot_s75e "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 23:57:17 on Dec 12,2026
+# Start time: 10:14:10 on Dec 15,2026
 # ** Note: (vsim-3813) Design is being optimized due to module recompilation...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
@@ -15,20 +15,19 @@
 # //  18 U.S.C. Section 1905.
 # //
 # Loading work.tb_board_boot_s75e(fast)
-# Loading work.cpu_core(fast)
 # onfinish stop
 #  run -all
 # S75E BAD_IMAGE cpb=16 BOOT=26/26 ROM=13/13 CPU_IF=0 CRC_error=1 PASS
-# S75E CPU cpb=16 BOOT=26/26 ROM_W=13 LSU=5/5 RAM_W=1 APB_W=3 switch=1 first_commit_cycle=4 commits=64 IF=118/117 TX=41 PASS
+# S75E CPU cpb=16 BOOT=26/26 ROM_W=13 LSU=5/5 RAM_W=1 APB_W=3 switch=1 first_commit_cycle=4 commits=169 IF=171/170 TX=41 PASS
 # S75E RESET cpb=16 replies=11 retained_ROM_blocked=1 CPU_IF=0 PASS
 # S75E BAD_IMAGE cpb=434 BOOT=26/26 ROM=13/13 CPU_IF=0 CRC_error=1 PASS
-# S75E CPU cpb=434 BOOT=26/26 ROM_W=13 LSU=5/5 RAM_W=1 APB_W=3 switch=1 first_commit_cycle=4 commits=1457 IF=2905/2904 TX=41 PASS
+# S75E CPU cpb=434 BOOT=26/26 ROM_W=13 LSU=5/5 RAM_W=1 APB_W=3 switch=1 first_commit_cycle=4 commits=4349 IF=4351/4350 TX=41 PASS
 # S75E RESET cpb=434 replies=11 retained_ROM_blocked=1 CPU_IF=0 PASS
 # PASS: S7.5e production board SoC serial CPU GPIO36 reset ownership
 # ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_board_boot_s75e.v(905)
-#    Time: 49631140 ns  Iteration: 2  Instance: /tb_board_boot_s75e
+#    Time: 49631200 ns  Iteration: 2  Instance: /tb_board_boot_s75e
 # Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_board_boot_s75e.v line 905
 # Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_board_boot_s75e.v line 905
 #  quit -f
-# End time: 23:57:20 on Dec 12,2026, Elapsed time: 0:00:03
+# End time: 10:14:13 on Dec 15,2026, Elapsed time: 0:00:03
 # Errors: 0, Warnings: 0

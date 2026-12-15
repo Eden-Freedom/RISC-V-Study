@@ -49,6 +49,7 @@ module cpu_core(
 
   // fetch result slot and elastic pipeline handshake.
   wire [31:0] pc_fetch;
+  wire [31:0] pred_pc_fetch;  // 同步返回对应的下一请求地址
   wire [31:0] instr_fetch;
   wire valid_fetch;
   wire ready_ifid;
@@ -59,6 +60,7 @@ module cpu_core(
   wire valid_ifid;
   wire [31:0] pc_ifid;
   wire [31:0] instr_ifid;
+  wire [31:0] pred_pc_ifid;  // 暂存或旁路选出的预测地址
   wire fault_ifid;
   wire [31:0] fault_addr_ifid;
   wire fault_idex;
@@ -84,6 +86,7 @@ module cpu_core(
   wire        valid_idex_in;  //id_ex输入，if_id，decode组合逻辑输出
   wire        valid_idex;  //id_ex输出，ex输入
   wire [31:0] pc_idex;  //id_ex输出
+  wire [31:0] pred_pc_idex;  // ID/EX 寄存后的预测地址
   wire [31:0] rs1_data_idex;  //id_ex输出，ex输入
   wire [31:0] rs2_data_idex;  //id_ex输出，ex输入
   wire [31:0] imm_idex; // ID/EX到EX的普通立即数
@@ -160,6 +163,7 @@ module cpu_core(
       .valid_fetch_o(valid_fetch),
       .ready_fetch_i(ready_ifid),
       .pc_fetch_o(pc_fetch),
+      .pred_pc_fetch_o(pred_pc_fetch),
       .instr_fetch_o(instr_fetch),
       .fault_fetch_o(fault_fetch),
       .fault_addr_fetch_o(fault_addr_fetch)
@@ -173,11 +177,13 @@ module cpu_core(
       .ready_down_ifid_i(ready_idex),
       .flush_ifid_i(flush_ex),
       .pc_ifid_i(pc_fetch),
+      .pred_pc_ifid_i(pred_pc_fetch),
       .instr_ifid_i(instr_fetch),
       .fault_ifid_i(fault_fetch),
       .fault_addr_ifid_i(fault_addr_fetch),
       .valid_ifid_o(valid_ifid),
       .pc_ifid_o(pc_ifid),
+      .pred_pc_ifid_o(pred_pc_ifid),
       .instr_ifid_o(instr_ifid),
       .fault_ifid_o(fault_ifid),
       .fault_addr_ifid_o(fault_addr_ifid)
@@ -210,6 +216,7 @@ module cpu_core(
       .consume_idex_i(consume_ex),
       .ready_idex_o(ready_idex),
       .pc_idex_i(pc_ifid),
+      .pred_pc_idex_i(pred_pc_ifid),
       .instr_idex_i(instr_ifid), // 直接传原始字，不重新拼接编码
       .fault_idex_i(fault_ifid),
       .fault_addr_idex_i(fault_addr_ifid),
@@ -228,6 +235,7 @@ module cpu_core(
 
       .valid_idex_o(valid_idex),
       .pc_idex_o(pc_idex),
+      .pred_pc_idex_o(pred_pc_idex),
       .instr_idex_o(instr_idex),
       .fault_idex_o(fault_idex),
       .fault_addr_idex_o(fault_addr_idex),
@@ -251,6 +259,7 @@ ex ex_inst (
       .rst_ni(rst_ni),
       .valid_ex_i(valid_idex),
       .pc_ex_i(pc_idex),
+      .pred_pc_ex_i(pred_pc_idex),
       .instr_ex_i(instr_idex),
 
       .op_ex_i(op_idex),

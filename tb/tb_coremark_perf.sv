@@ -223,7 +223,73 @@ module tb_coremark_perf;
             end
         end
     end
+    // G1. 用 EX 两个真实操作数独立判断，兼容预测前后两版 RTL。
+    wire [31:0] lhs = dut.cpu.rs1_data_idex;
+    wire [31:0] rhs = dut.cpu.rs2_data_idex;
+    logic       actual_taken;
 
+    always @* begin
+        case (inst[14:12])
+            3'b000: actual_taken = (lhs == rhs);
+            3'b001: actual_taken = (lhs != rhs);
+            3'b100: actual_taken = ($signed(lhs) <  $signed(rhs));
+            3'b101: actual_taken = ($signed(lhs) >= $signed(rhs));
+            3'b110: actual_taken = (lhs <  rhs);
+            3'b111: actual_taken = (lhs >= rhs);
+            default: actual_taken = 1'bx;
+        endcase
+    end
+
+    // G2. 只在正常退休沿分类。B 立即数符号就是指令 bit31。
+    longint unsigned jal_count  = 0;
+    longint unsigned jalr_count = 0;
+    longint unsigned back_yes   = 0;
+    longint unsigned back_no    = 0;
+    longint unsigned front_yes  = 0;
+    longint unsigned front_no   = 0;
+    longint unsigned fix_j      = 0;
+    longint unsigned fix_jr     = 0;
+    longint unsigned fix_b      = 0;
+    longint unsigned lost_j     = 0;
+    longint unsigned lost_jr    = 0;
+    longint unsigned lost_b     = 0;
+    logic [6:0] last_redirect = 7'd0;
+
+    always @(posedge clk) begin : control_cost
+        if (count_now && commit) begin
+            if (opcode == 7'b1101111) begin
+                jal_count <= jal_count + 1;
+            end else if (opcode == 7'b1100111) begin
+                jalr_count <= jalr_count + 1;
+            end else if (is_branch) begin
+                case ({inst[31], actual_taken})
+                    2'b11: back_yes  <= back_yes + 1;
+                    2'b10: back_no   <= back_no + 1;
+                    2'b01: front_yes <= front_yes + 1;
+                    2'b00: front_no  <= front_no + 1;
+                    default: $fatal(1, "unknown branch");
+                endcase
+            end
+
+            if (dut.cpu.redirect_ex) begin
+                last_redirect <= opcode;
+                case (opcode)
+                    7'b1101111: fix_j  <= fix_j + 1;
+                    7'b1100111: fix_jr <= fix_jr + 1;
+                    7'b1100011: fix_b  <= fix_b + 1;
+                    default: $fatal(1, "unexpected redirect in fixed window");
+                endcase
+            end
+        end else if (count_now && recovering && !dut.cpu.valid_idex) begin
+            // 和 F 段使用同一恢复窗口。首条有效 EX 即使在等 Load 也结束恢复。
+            case (last_redirect)
+                7'b1101111: lost_j  <= lost_j + 1;
+                7'b1100111: lost_jr <= lost_jr + 1;
+                7'b1100011: lost_b  <= lost_b + 1;
+                default: $fatal(1, "missing redirect owner");
+            endcase
+        end
+    end
         // G. 事件允许重叠。previous_rd 只随退休指令更新，跨气泡保持。
     longint unsigned loads      = 0;
     longint unsigned stores     = 0;
@@ -265,7 +331,7 @@ module tb_coremark_perf;
 
                 if (is_branch) begin
                     branches <= branches + 1;
-                    if (dut.cpu.redirect_ex) begin
+                    if (actual_taken) begin
                         taken <= taken + 1;
                     end
                 end
@@ -328,6 +394,14 @@ module tb_coremark_perf;
             $display("P0 requests=%0d responses=%0d blocked=%0d",
                      requests, responses, blocked);
             $display("P0 CPI=%0.6f estimate=%0.6f", cpi, estimate);
+            $display("P31 jal=%0d jalr=%0d back_T=%0d back_N=%0d front_T=%0d front_N=%0d",
+                     jal_count, jalr_count, back_yes, back_no, front_yes, front_no);
+            $display("P31 redirects J=%0d JR=%0d B=%0d recovery J=%0d JR=%0d B=%0d",
+                     fix_j, fix_jr, fix_b, lost_j, lost_jr, lost_b);
+            if (taken != back_yes + front_yes || branches != taken + back_no + front_no ||
+                redirects != fix_j + fix_jr + fix_b || recovery != lost_j + lost_jr + lost_b) begin
+                $fatal(1, "control accounting mismatch");
+            end
         end
     endtask
 

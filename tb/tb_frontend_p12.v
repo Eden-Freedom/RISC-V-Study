@@ -55,11 +55,11 @@ module tb_frontend_p12;
         dut.fabric.u_rom.u_rom.u_mem.mem[2056] = 32'h0001_2023;
         dut.fabric.u_rom.u_rom.u_mem.mem[2057] = 32'h0000_0073;
 
-        // JALR 到 0xfffc。第一次末字跳回 0xfff8，必须丢弃越界预取的错误。
+        // JALR 到 0xfffc。同拍年轻 JAL 预测越界，第一次末字则正确预测回跳。
         dut.fabric.u_rom.u_rom.u_mem.mem[2058]  = 32'h0001_0437;  // lui  x8,0x10
         dut.fabric.u_rom.u_rom.u_mem.mem[2059]  = 32'hffc4_0413;  // addi x8,x8,-4
         dut.fabric.u_rom.u_rom.u_mem.mem[2060]  = 32'h0004_0067;  // jalr x0,0(x8)
-        dut.fabric.u_rom.u_rom.u_mem.mem[2061]  = 32'h0001_2023;
+        dut.fabric.u_rom.u_rom.u_mem.mem[2061]  = 32'h7cd0_d06f;  // jal x0,0x10000（绝对目标）
         dut.fabric.u_rom.u_rom.u_mem.mem[2062]  = 32'h0000_0073;
         dut.fabric.u_rom.u_rom.u_mem.mem[16382] = 32'h0000_0393;  // addi x7,x0,0
         dut.fabric.u_rom.u_rom.u_mem.mem[16383] = 32'hfe03_9ee3;  // bne  x7,x0,-4
@@ -109,6 +109,7 @@ module tb_frontend_p12;
         .valid_fetch_o          (decoded),
         .ready_fetch_i          (can_decode),
         .pc_fetch_o             (decoded_pc),
+        .pred_pc_fetch_o        (),
         .instr_fetch_o          (),
         .fault_fetch_o          (decoded_error),
         .fault_addr_fetch_o     ()
@@ -228,14 +229,37 @@ module tb_frontend_p12;
                 div_cycles = div_cycles + 1;
             end
 
-            // 只计第一次末字 BNE 的错误预取，不把最后真正的异常算进去。
-            if (retire && pc == 32'h0000_fffc && end_visits == 0) begin
-                if (dut.cpu.redirect_ex !== 1'b1 ||
-                    dut.bus2if_rsp_valid !== 1'b1 || dut.if2bus_rsp_ready !== 1'b1 ||
-                    dut.bus2if_rsp_err !== 1'b1 || dut.cpu.valid_ifid !== 1'b0) begin
+            // JALR 纠错沿仍允许年轻 JAL 发出越界请求，标签必须在返回沿屏蔽它。
+            if (retire && pc == 4 * 2060) begin
+                if (dut.cpu.redirect_ex !== 1'b1 || request !== 1'b1 ||
+                    dut.if2bus_req_addr !== 32'h0001_0000) begin
+                    $fatal(1, "missing speculative fault request");
+                end
+            end
+
+            if (dut.bus2if_rsp_valid && dut.bus2if_rsp_err && end_visits == 0) begin
+                if (dut.cpu.fetch_inst.discard_rsp_q !== 1'b1 ||
+                    dut.if2bus_rsp_ready !== 1'b1 || dut.cpu.valid_ifid !== 1'b0 ||
+                    dut.cpu.pc_fetch !== 32'h0001_0000) begin
                     $fatal(1, "wrong-path fault was not flushed");
                 end
                 fault_drops = fault_drops + 1;
+            end
+
+            // 两次末字都预测回跳。第一次命中，第二次纠正到真实越界地址。
+            if (retire && pc == 32'h0000_fffc) begin
+                if (dut.cpu.pred_pc_idex !== 32'h0000_fff8 ||
+                    dut.cpu.redirect_ex !== (end_visits == 1)) begin
+                    $fatal(1, "last branch prediction");
+                end
+                if (end_visits == 0) begin
+                    if (dut.cpu.valid_ifid !== 1'b1 || dut.cpu.pc_ifid !== 32'h0000_fff8) begin
+                        $fatal(1, "missing predicted instruction");
+                    end
+                end else if (dut.cpu.redirect_addr_ex !== 32'h0001_0000 ||
+                             dut.cpu.valid_ifid !== 1'b0) begin
+                    $fatal(1, "missing fall-through correction");
+                end
             end
 
             if (dut.fabric.u_ram.mem_write) begin

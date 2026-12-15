@@ -1,4 +1,4 @@
-﻿param([ValidateSet('hold','boot','perf','ifrom','pipe','ram','lsu')][string]$Test='hold')
+﻿param([ValidateSet('hold','boot','perf','ifrom','pipe','ram','lsu','branch')][string]$Test='hold')
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if ($Test -eq 'perf') {
@@ -77,6 +77,7 @@ switch ($Test) {
     'pipe'  { $top = 'tb_frontend_p12' }
     'ram'   { $top = 'tb_ram_p21' }
     'lsu'   { $top = 'tb_lsu_p22' }
+    'branch' { $top = 'tb_branch_p31' }
 }
 $sources=@(Get-Content (Join-Path $PSScriptRoot 'rtl.f') | ForEach-Object {Join-Path $root $_})
 $sources+=Join-Path $root ('tb/'+$top+'.v')
@@ -106,6 +107,9 @@ try {
         }
         'lsu' {
             $marker = 'PASS: P22 LSU'
+        }
+        'branch' {
+            $marker = 'PASS: P31 control'
         }
     }
     if (!$log.Contains($marker) -or $log -match '(?im)^\s*(#\s*)?(\*\*\s*)?(error|fatal):') {throw 'Required PASS marker missing or errors found'}
