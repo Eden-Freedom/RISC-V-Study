@@ -1,6 +1,6 @@
 # vsim -c work.tb_coremark_perf -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 15:35:49 on Dec 15,2026
-# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Start time: 19:30:19 on Dec 15,2026
+# ** Note: (vsim-3812) Design is being optimized...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -50,10 +50,10 @@
 # P31 redirects J=0 JR=7636 B=20815 recovery J=0 JR=15272 B=41630
 # P32 wins=29993 losses=8441 both_wrong=12374 both_right=108408 targets=73987
 # PASS: P0 SHORT PROFILE ONLY
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv(647)
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_coremark_perf.sv(647)
 #    Time: 75314850 ns  Iteration: 1  Instance: /tb_coremark_perf
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 647
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_coremark_perf.sv line 647
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_coremark_perf.sv line 647
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_coremark_perf.sv line 647
 #  quit -f
-# End time: 15:36:00 on Dec 15,2026, Elapsed time: 0:00:11
+# End time: 19:30:32 on Dec 15,2026, Elapsed time: 0:00:13
 # Errors: 0, Warnings: 0

@@ -1,6 +1,6 @@
-# vsim -c work.tb_early_p4 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 15:35:43 on Dec 15,2026
-# ** Note: (vsim-8009) Loading existing optimized design _opt
+# vsim -c work.tb_early_p4 "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V2\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
+# Start time: 19:30:09 on Dec 15,2026
+# ** Note: (vsim-3812) Design is being optimized...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -30,10 +30,10 @@
 # P4 trap mepc=00000078 cause=00000005 mtval=10000004
 # P4 EX=0000007c ID=00000080 addr=10000004 accepted=1
 # PASS: P4 early starts=7 R=10 W=2 blocked=2 traps=5 mret=5 main=30
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_early_p4.v(375)
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_early_p4.v(375)
 #    Time: 5360 ns  Iteration: 1  Instance: /tb_early_p4
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_early_p4.v line 375
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_early_p4.v line 375
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_early_p4.v line 375
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_early_p4.v line 375
 #  quit -f
-# End time: 15:35:44 on Dec 15,2026, Elapsed time: 0:00:01
+# End time: 19:30:12 on Dec 15,2026, Elapsed time: 0:00:03
 # Errors: 0, Warnings: 0

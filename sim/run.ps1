@@ -3,7 +3,10 @@ $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if ($Test -eq 'perf') {
     # 1. 固定本轮镜像。地址和 CRC 只对该版本有效。
-    $bin = Join-Path $root 'build/firmware/coremark/coremark.bin'
+    $bin = Join-Path $root 'build/images10/performance/coremark.bin'
+    if (!(Test-Path -LiteralPath $bin -PathType Leaf)) {
+        throw '请先在工程根目录运行 bash verify/images.sh，生成两套 CoreMark 固件。'
+    }
     $expected = '0365BFBBFB356EB20F7EC7F0F8777E67B072FAFDE7EFD0F9494BEF59E495F19B'
     $hash = (Get-FileHash -LiteralPath $bin -Algorithm SHA256).Hash
     if ($hash -ne $expected) {

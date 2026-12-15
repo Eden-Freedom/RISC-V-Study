@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
-# 在新的输出目录编译两套固件。只在 validation 私有副本中切换种子宏。
+# 两套固件共用工具链、启动代码、链接参数和计时逻辑。
 set -euo pipefail
-root=$(pwd)
-export PATH="/mnt/d/Study/RISC-V/Optimise/build/soc_optimization/r16a/toolchain/riscv64-unknown-elf-gcc-8.3.0-2020.04.0-x86_64-linux-ubuntu14/bin:$PATH"
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [[ -n "${RISCV_GCC_BIN:-}" ]]; then
+    export PATH="$RISCV_GCC_BIN:$PATH"
+fi
+for tool in gcc objcopy size nm; do
+    command -v "riscv64-unknown-elf-$tool" >/dev/null || {
+        echo "Missing riscv64-unknown-elf-$tool. Set RISCV_GCC_BIN or PATH." >&2
+        exit 1
+    }
+done
+
+# 每次只在 build 下编译，替换验证模式宏时不接触工程源码。
 dest="$root/build/images10"
-mkdir "$dest"
+mkdir -p "$dest"
 for mode in performance validation; do
     out="$dest/$mode"
-    mkdir "$out"
-    cp -R "$root/sw" "$out/sw"
+    mkdir -p "$out/sw"
+    cp -R "$root/sw/." "$out/sw/"
     cd "$out"
     if [ "$mode" = validation ]; then
         grep -q '^#define PERFORMANCE_RUN 1' sw/coremark/core_portme.h
@@ -33,5 +43,10 @@ for mode in performance validation; do
     sha256sum coremark.bin
     riscv64-unknown-elf-nm "$out/coremark.elf" | grep -E 'seed[1-5]_volatile|start_time|stop_time'
 done
-cmp "$root/build/firmware/coremark/coremark.bin" "$dest/performance/coremark.bin"
+# 锁定已通过实板验证的镜像，防止工具链差异使短跑监视器取错地址。
+cd "$dest"
+sha256sum -c <<'CHECKSUMS'
+0365bfbbfb356eb20f7ec7f0f8777e67b072fafde7efd0f9494bef59e495f19b  performance/coremark.bin
+c2ba74d09cd2f0c9acd4e04907bfcc3f309735161c3fc10503009e5b2ce98ea2  validation/coremark.bin
+CHECKSUMS
 echo "V2 IMAGES READY"

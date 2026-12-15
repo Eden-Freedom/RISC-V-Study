@@ -1,0 +1,37 @@
+# 构建结果、仿真库和实板会话
+/build/
+.Xil/
+*.jou
+*.log
+*.wdb
+*.wlf
+*.str
+*.pb
+*.dcp
+*.bit
+*.xpr
+*.runs/
+*.cache/
+*.gen/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.elf
+*.map
+*.bin
+/clockInfo.txt
+/transcript
+/modelsim.ini
+/work/
+/webtalk*.xml
+/webtalk*.html
+
+# 本机开发环境
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

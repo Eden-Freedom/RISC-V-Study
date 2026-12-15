@@ -1,6 +1,6 @@
-# vsim -c work.tb_download_hold_s93c "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V1_2026-12-03_minimal\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
-# Start time: 15:36:16 on Dec 15,2026
-# ** Note: (vsim-8009) Loading existing optimized design _opt
+# vsim -c work.tb_download_hold_s93c "+VECTOR_DIR=D:\Study\RISC-V\Optimise\releases\SoC_V2\sim\vectors\download_hold" -l simulate.log -do "onfinish stop; run -all; quit -f" 
+# Start time: 19:30:57 on Dec 15,2026
+# ** Note: (vsim-3812) Design is being optimized...
 # //  ModelSim SE-64 2020.4 Oct 13 2020
 # //
 # //  Copyright 1991-2020 Mentor Graphics Corporation
@@ -19,10 +19,10 @@
 #  run -all
 # HOLD PASS: six replies, image valid, RUN armed, CPU reset, TX silent
 # PASS: DOWNLOAD_HOLD frames=6 high_blocks=1 short_low_rejected=1 release_starts=1 no_reset_no_second_RUN=1
-# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_download_hold_s93c.v(145)
+# ** Note: $finish    : D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_download_hold_s93c.v(145)
 #    Time: 1794490 ns  Iteration: 2  Instance: /tb_download_hold_s93c
-# Break at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_download_hold_s93c.v line 145
-# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V1_2026-12-03_minimal/tb/tb_download_hold_s93c.v line 145
+# Break at D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_download_hold_s93c.v line 145
+# Stopped at D:/Study/RISC-V/Optimise/releases/SoC_V2/tb/tb_download_hold_s93c.v line 145
 #  quit -f
-# End time: 15:36:17 on Dec 15,2026, Elapsed time: 0:00:01
+# End time: 19:30:59 on Dec 15,2026, Elapsed time: 0:00:02
 # Errors: 0, Warnings: 0
